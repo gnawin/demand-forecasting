@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.rescale import to_annual_total
+from demand_forecasting.rescale import to_annual_total
 
 
 def test_annual_sum_and_nan_support():

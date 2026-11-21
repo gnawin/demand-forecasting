@@ -8,7 +8,8 @@ Frozen models, metrics and result gates are defined in [spec.md](spec.md).
 | Item | Status | Commit | Evidence |
 |---|---|---|---|
 | Baseline | done | main | 45 tests passed on Python 3.12.10; heat ran; summary saved to `results/baseline/summary.csv`. |
-| 0.1 | done | this item commit | Python 3.13.1; all pins unchanged; 45 tests passed; heat baseline identical within absolute 1e-9. |
+| 0.1 | done | 9a31479 | Python 3.13.1; all pins unchanged; 45 tests passed; heat baseline identical within absolute 1e-9. |
+| 0.2 | done | this item commit | Standard src layout, git moves; 45 tests passed; heat baseline PASS. |
 
 ## Engineering criteria
 
@@ -36,7 +37,8 @@ None recorded yet.
 
 ## Existing tests changed
 
-None yet.
+0.2: imports in all seven existing test files changed from `src` to
+`demand_forecasting`; no assertions or test behavior changed.
 
 ## Surprising results and leakage checks
 

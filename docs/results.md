@@ -12,7 +12,7 @@
   - B: ridge regression on weather and calendar features.
   - C: gradient boosting on weather and calendar features.
   - A\*: the WPG profile "Eem en Zonnestein", space heating + tap water, used as given.
-- Reproduce: `python -m src.run_loyo --config config.yaml --carrier heat` (about 30 s).
+- Reproduce: `python -m demand_forecasting.run_loyo --config config.yaml --carrier heat` (about 30 s).
 
 **Results** (errors in %, over the 11 held-out years)
 
@@ -124,7 +124,7 @@ For reference, De Bilt-only TAC gave NEDU +17.0% peak week and 19.9% nRMSE.
 | A\*b22 | as A\*b, but *a* and *b* may change from 2022 (gas crisis) |
 | B+W | regression B with WPG as one extra input |
 
-Enable them by adding `A*b`, `A*b22`, `B+W` to `methods:` in `config.yaml` (`crisis_year: 2022` is used by A\*b22). Code: `src/methods/m_w_base.py`, `src/methods/m_b_regression.py`; definitions in `docs/details.md`.
+Enable them by adding `A*b`, `A*b22`, `B+W` to `methods:` in `config.yaml` (`crisis_year: 2022` is used by A\*b22). Code: `src/demand_forecasting/methods/m_w_base.py`, `src/demand_forecasting/methods/m_b_regression.py`; definitions in `docs/details.md`.
 
 **Learnings so far** (indicative only; peak-week mean absolute error over 2015–2025: A\* 34%, A\*b 6%, B 2.5%, B+W 1.5%)
 1. **About 40% of `DIS` behaves like a base that residential heating doesn't explain** (fitted *b* ≈ 180 GWh/d), with a weekend dip of about −45 GWh/d (commercial use). This is the main reason A\* overshoots.

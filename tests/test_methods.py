@@ -3,10 +3,10 @@ import pandas as pd
 import pytest
 from sklearn.ensemble import HistGradientBoostingRegressor
 
-from src.features import build_features
-from src.methods.m_a_reference_year import ReferenceYear
-from src.methods.m_c_gbm import GradientBoosting, split_days
-from src.methods.m_w_external import ExternalProfile
+from demand_forecasting.features import build_features
+from demand_forecasting.methods.m_a_reference_year import ReferenceYear
+from demand_forecasting.methods.m_c_gbm import GradientBoosting, split_days
+from demand_forecasting.methods.m_w_external import ExternalProfile
 
 
 def test_day_validation_has_no_shared_local_day():

@@ -17,8 +17,8 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 ## Runnable demo without measured data
 
 ```powershell
-python -m src.demo_data --output data\raw\demo
-python -m src.run_loyo --config data\raw\demo\config.yaml --carrier all
+python -m demand_forecasting.demo_data --output data\raw\demo
+python -m demand_forecasting.run_loyo --config data\raw\demo\config.yaml --carrier all
 ```
 
 This generates ten years (2015-2024), hourly synthetic electricity, daily

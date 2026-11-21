@@ -564,7 +564,7 @@ Code map:
 | `src/ingest.py` | Readers: ENaGaD, KNMI (`.txt`/`.zip`), station weighting, TAC columns |
 | `src/nedu.py` | TAC formulas, profile file parser and reader, profile fractions, daily standard-profile reference |
 | `src/features.py` | Weather and calendar features |
-| `src/methods/` | A1 (`m_a_reference_year.py`), B (`m_b_regression.py`), C (`m_c_gbm.py`) |
+| `src/demand_forecasting/methods/` | A1 (`m_a_reference_year.py`), B (`m_b_regression.py`), C (`m_c_gbm.py`) |
 | `src/run_loyo.py` | Leave-one-year-out loop, common support, scaling, standard-profile wiring |
 | `src/metrics.py`, `src/report.py` | Indicators, summaries, figures |
 | `tests/test_nedu.py` | Parser formats, TAC formula, KNMI zip, weight renormalisation, standard profiles in the pipeline |

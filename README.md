@@ -40,7 +40,7 @@ Years with less than 90% data are skipped and listed in the output.
 
 ```powershell
 .\.venv\Scripts\Activate.ps1          # in each new terminal
-python -m src.run_loyo --config config.yaml --carrier heat gas_total
+python -m demand_forecasting.run_loyo --config config.yaml --carrier heat gas_total
 ```
 
 Use `--carrier electricity` for the test bench.

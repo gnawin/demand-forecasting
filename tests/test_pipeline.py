@@ -5,12 +5,12 @@ import pandas as pd
 import pytest
 import yaml
 
-from src.demo_data import generate
-from src.methods.m_a_reference_year import ReferenceYear
-from src.methods.m_b_regression import Regression
-from src.methods.m_c_gbm import GradientBoosting
-from src.methods.m_w_external import ExternalProfile
-from src.run_loyo import run
+from demand_forecasting.demo_data import generate
+from demand_forecasting.methods.m_a_reference_year import ReferenceYear
+from demand_forecasting.methods.m_b_regression import Regression
+from demand_forecasting.methods.m_c_gbm import GradientBoosting
+from demand_forecasting.methods.m_w_external import ExternalProfile
+from demand_forecasting.run_loyo import run
 
 
 @pytest.mark.parametrize("carrier", ["electricity", "heat"])

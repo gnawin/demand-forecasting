@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from src.align import sum_complete_days
-from src.ingest import read_demand, read_knmi, read_profile, read_weather, utc_index
+from demand_forecasting.align import sum_complete_days
+from demand_forecasting.ingest import read_demand, read_knmi, read_profile, read_weather, utc_index
 
 
 def test_enagad_country_column_and_gas_day(tmp_path):

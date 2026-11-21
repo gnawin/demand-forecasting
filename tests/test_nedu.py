@@ -5,10 +5,10 @@ import pandas as pd
 import pytest
 import yaml
 
-from src.demo_data import generate
-from src.ingest import read_knmi, read_weather
-from src.nedu import nedu_daily, parse_profile_file, read_nedu, station_tac
-from src.run_loyo import run
+from demand_forecasting.demo_data import generate
+from demand_forecasting.ingest import read_knmi, read_weather
+from demand_forecasting.nedu import nedu_daily, parse_profile_file, read_nedu, station_tac
+from demand_forecasting.run_loyo import run
 
 
 def profile_text(start: str, hours: int, separator: str = ",", iso: bool = False, gxx: bool = False) -> str:

@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.align import aggregate_days, align_data, daily_grid, detect_resolution, fill_short_gaps, hourly_means
-from src.features import build_features
+from demand_forecasting.align import aggregate_days, align_data, daily_grid, detect_resolution, fill_short_gaps, hourly_means
+from demand_forecasting.features import build_features
 
 
 def test_fill_whole_gaps_not_partial_or_edges():
