@@ -39,8 +39,12 @@ class ExternalPlusBase(Method):
         coef["wpg"] /= self.wpg_scale
         if "wpg_post" in coef:
             coef["wpg_post"] /= self.wpg_scale
-        self.metadata = {"a": coef["wpg"], "b": b, **{k: v for k, v in coef.items() if k != "wpg"},
-                         "training_rows": len(train)}
+        self.metadata = {
+            "a": coef["wpg"],
+            "b": b,
+            **{k: v for k, v in coef.items() if k != "wpg"},
+            "training_rows": len(train),
+        }
         # Base as a share of mean demand, so it can be compared across periods without units.
         if self.crisis_year is None:
             self.metadata["base_share"] = b / float(train["value"].mean())

@@ -1,6 +1,5 @@
 import numpy as np
 import pandas as pd
-import pytest
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 from demand_forecasting.features import build_features
@@ -20,9 +19,15 @@ def test_day_validation_has_no_shared_local_day():
 def test_reference_most_recent_weekday_and_leap_mapping():
     training_index = pd.date_range("2019-01-01", "2020-01-01", freq="h", inclusive="left", tz="UTC")
     local = training_index.tz_convert("Europe/Amsterdam")
-    train = pd.DataFrame({
-        "year": 2019, "value": local.day_of_week * 100 + local.hour, "weekday": local.day_of_week, "hour": local.hour,
-    }, index=training_index)
+    train = pd.DataFrame(
+        {
+            "year": 2019,
+            "value": local.day_of_week * 100 + local.hour,
+            "weekday": local.day_of_week,
+            "hour": local.hour,
+        },
+        index=training_index,
+    )
     method = ReferenceYear()
     method.fit(train)
     target = pd.date_range("2020-02-28", periods=72, freq="h", tz="UTC")
@@ -36,7 +41,10 @@ def test_reference_most_recent_weekday_and_leap_mapping():
 def test_sklearn_boosting_day_split_and_prediction(monkeypatch):
     index = pd.date_range("2020-01-01", periods=24 * 40, freq="h", tz="UTC")
     temp = np.linspace(-5, 15, len(index))
-    frame = pd.DataFrame({"year": 2020, "temp_c": temp, "wind_ms": 3, "ghi_wm2": 0, "value": 500 + np.maximum(0, 15.5 - temp) * 50}, index=index)
+    frame = pd.DataFrame(
+        {"year": 2020, "temp_c": temp, "wind_ms": 3, "ghi_wm2": 0, "value": 500 + np.maximum(0, 15.5 - temp) * 50},
+        index=index,
+    )
     train = build_features(frame, "hourly", "Europe/Amsterdam")
     original_fit = HistGradientBoostingRegressor.fit
     observed_splits = []

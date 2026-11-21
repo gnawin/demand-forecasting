@@ -9,8 +9,10 @@ import pandas as pd
 def error(predicted: float, measured: float) -> dict:
     absolute = float(predicted - measured)
     return {
-        "measured": float(measured), "predicted": float(predicted),
-        "error": absolute, "relative_error": absolute / measured if measured != 0 else None,
+        "measured": float(measured),
+        "predicted": float(predicted),
+        "error": absolute,
+        "relative_error": absolute / measured if measured != 0 else None,
     }
 
 
@@ -21,12 +23,15 @@ def peak_window(series: pd.Series, mode: str) -> pd.DatetimeIndex:
         raise ValueError("No complete seven-day window on common valid support.")
     end = rolling.idxmax()
     position = series.index.get_loc(end)
-    return series.index[position - size + 1:position + 1]
+    return series.index[position - size + 1 : position + 1]
 
 
 def evaluate(
-    measured: pd.Series, predicted: pd.Series, mode: str,
-    cold_spells: list[dict] | None = None, timezone: str = "Europe/Amsterdam",
+    measured: pd.Series,
+    predicted: pd.Series,
+    mode: str,
+    cold_spells: list[dict] | None = None,
+    timezone: str = "Europe/Amsterdam",
 ) -> dict:
     if not measured.index.equals(predicted.index):
         raise ValueError("Metric timestamps must match exactly.")
@@ -54,7 +59,9 @@ def evaluate(
         "top_1pct_measured": {**error(pred.loc[top_observed].mean(), obs.loc[top_observed].mean()), "count": n_top},
         "top_1pct_predicted": {**error(pred.loc[top_predicted].mean(), obs.loc[top_predicted].mean()), "count": n_top},
         "annual_mean": error(pred.mean(), obs.mean()),
-        "rmse": rmse, "nrmse": rmse / float(obs.mean()), "valid_intervals": int(valid.sum()),
+        "rmse": rmse,
+        "nrmse": rmse / float(obs.mean()),
+        "valid_intervals": int(valid.sum()),
         "cold_spells": [],
     }
     local_dates = measured.index.tz_convert(timezone).tz_localize(None).normalize()
@@ -67,20 +74,30 @@ def evaluate(
             continue
         spell_obs = measured.loc[mask].dropna()
         if spell_obs.empty:
-            output["cold_spells"].append({
-                "name": spell.get("name", str(spell["start"])), "start": str(spell["start"]),
-                "end": str(spell["end"]), "valid_intervals": 0, "mean": None, "peak": None,
-            })
+            output["cold_spells"].append(
+                {
+                    "name": spell.get("name", str(spell["start"])),
+                    "start": str(spell["start"]),
+                    "end": str(spell["end"]),
+                    "valid_intervals": 0,
+                    "mean": None,
+                    "peak": None,
+                }
+            )
             continue
         spell_pred = predicted.reindex(spell_obs.index)
         measured_peak_time = spell_obs.idxmax()
-        output["cold_spells"].append({
-            "name": spell.get("name", str(spell["start"])), "start": str(spell["start"]),
-            "end": str(spell["end"]), "valid_intervals": len(spell_obs),
-            "mean": error(spell_pred.mean(), spell_obs.mean()),
-            "peak": error(spell_pred.max(), spell_obs.max()),
-            "at_measured_peak": error(spell_pred.loc[measured_peak_time], spell_obs.max()),
-        })
+        output["cold_spells"].append(
+            {
+                "name": spell.get("name", str(spell["start"])),
+                "start": str(spell["start"]),
+                "end": str(spell["end"]),
+                "valid_intervals": len(spell_obs),
+                "mean": error(spell_pred.mean(), spell_obs.mean()),
+                "peak": error(spell_pred.max(), spell_obs.max()),
+                "at_measured_peak": error(spell_pred.loc[measured_peak_time], spell_obs.max()),
+            }
+        )
     return output
 
 

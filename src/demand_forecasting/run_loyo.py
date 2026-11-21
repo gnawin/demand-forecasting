@@ -49,12 +49,17 @@ def run(config_path: Path, carrier: str, methods_override: list[str] | None = No
     if not 0 <= start_hour <= 23:
         raise ValueError("daily_start_hour must be in 0..23.")
     label = carrier_settings.get("daily_label", "timestamp")
-    demand = read_demand(carrier_settings["demand"], base, daily_label=label,
-                         daily_start_hour=start_hour, timezone=timezone, years=years)
+    demand = read_demand(
+        carrier_settings["demand"], base, daily_label=label, daily_start_hour=start_hour, timezone=timezone, years=years
+    )
     weather = read_weather(settings["weather"], base)
     aligned, coverage, mode = align_data(
-        demand, weather, years, resolution=settings.get("resolution", "auto"),
-        timezone=timezone, daily_start_hour=start_hour,
+        demand,
+        weather,
+        years,
+        resolution=settings.get("resolution", "auto"),
+        timezone=timezone,
+        daily_start_hour=start_hour,
     )
     minimum = float(settings.get("minimum_coverage", 0.9))
     if not 0.9 <= minimum <= 1:
@@ -82,7 +87,9 @@ def run(config_path: Path, carrier: str, methods_override: list[str] | None = No
     missing_weather = data[["temp_c", "wind_ms", "ghi_wm2"]].isna().any(axis=1)
     if missing_weather.any():
         first = data.index[missing_weather][0]
-        raise ValueError(f"Weather missing for {missing_weather.sum()} eligible intervals, first {first}; supply complete weather windows.")
+        raise ValueError(
+            f"Weather missing for {missing_weather.sum()} eligible intervals, first {first}; supply complete weather windows."
+        )
     processed = base / settings.get("processed_dir", "data/processed")
     processed.mkdir(parents=True, exist_ok=True)
     aligned.rename_axis("timestamp_utc").to_parquet(processed / f"{carrier}.parquet")
@@ -91,8 +98,11 @@ def run(config_path: Path, carrier: str, methods_override: list[str] | None = No
     heating_season = features.loc[np.isin(local_month, [1, 2, 3, 10, 11, 12])]
     temperatures = heating_season.groupby("year")["temp_c"].mean()
     coldest = int(temperatures.loc[heldout].idxmin())
-    names = methods_override if methods_override is not None else list(
-        carrier_settings.get("methods", settings.get("methods", ["A1", "B", "C"])))
+    names = (
+        methods_override
+        if methods_override is not None
+        else list(carrier_settings.get("methods", settings.get("methods", ["A1", "B", "C"])))
+    )
     external_settings = carrier_settings.get("external_profile")
     if external_settings and methods_override is None and "A*" not in names:
         names.append("A*")
@@ -108,8 +118,12 @@ def run(config_path: Path, carrier: str, methods_override: list[str] | None = No
             raise ValueError(f"{sorted(set(names) & EXTERNAL_METHODS)} require carriers.<carrier>.external_profile.")
         if isinstance(external_settings, str):
             external = read_demand(
-                {"path": external_settings}, base, daily_label=label, daily_start_hour=start_hour,
-                timezone=timezone, years=years,
+                {"path": external_settings},
+                base,
+                daily_label=label,
+                daily_start_hour=start_hour,
+                timezone=timezone,
+                years=years,
             )
         else:
             external = read_profile(external_settings, base)
@@ -119,7 +133,8 @@ def run(config_path: Path, carrier: str, methods_override: list[str] | None = No
         # The profile is a weather-driven input, never measured demand, so it may be used as a feature.
         features["wpg"] = external.reindex(features.index)
         covered = [
-            year for year in eligible
+            year
+            for year in eligible
             if features.loc[features["year"].eq(year), "wpg"].notna().mean() >= external_minimum
         ]
         external_years = [year for year in heldout if year in covered]
@@ -148,8 +163,9 @@ def run(config_path: Path, carrier: str, methods_override: list[str] | None = No
     for year in heldout:
         # Fitted profile methods also need the profile in at least one training year.
         year_names = [
-            n for n in names if (n not in EXTERNAL_METHODS
-            or (year in external_years and (n == "A*" or set(covered) - {year})))
+            n
+            for n in names
+            if (n not in EXTERNAL_METHODS or (year in external_years and (n == "A*" or set(covered) - {year})))
             and (n != "NEDU" or year in nedu_years)
         ]
         LOG.info("Reconstructing %s %d (%s; methods %s)", carrier, year, mode, ", ".join(year_names))
@@ -209,36 +225,59 @@ def run(config_path: Path, carrier: str, methods_override: list[str] | None = No
             if name in FITTED_METHODS:
                 unscaled_total = float(supported.sum())
                 level = {
-                    "predicted_total": unscaled_total, "measured_total": annual_total,
+                    "predicted_total": unscaled_total,
+                    "measured_total": annual_total,
                     "error": unscaled_total - annual_total,
                     "relative_error": (unscaled_total - annual_total) / annual_total,
                 }
             metrics = evaluate(observed, rebuilt, mode, settings.get("cold_spells"), timezone)
-            records.append({
-                "year": year, "method": name, "annual_total": annual_total,
-                "metrics": metrics, "unrescaled_level": level,
-                "model": method_metadata[name],
-            })
+            records.append(
+                {
+                    "year": year,
+                    "method": name,
+                    "annual_total": annual_total,
+                    "metrics": metrics,
+                    "unrescaled_level": level,
+                    "model": method_metadata[name],
+                }
+            )
             frame[name] = rebuilt
         predictions[year] = frame
     output = base / settings.get("results_dir", "results") / carrier
     metadata = {
-        "carrier": carrier, "resolution": mode, "units": carrier_settings["units"],
+        "carrier": carrier,
+        "resolution": mode,
+        "units": carrier_settings["units"],
         "data_kind": settings.get("data_kind", "user-supplied; provenance must be verified"),
-        "timezone": timezone, "daily_start_hour": start_hour, "coverage": coverage,
-        "training_eligible_years": eligible, "held_out_years": heldout, "excluded_years": excluded,
-        "coldest_year": coldest, "external_profile_years": external_years, "nedu_years": nedu_years,
-        "crisis_year": crisis_year, "common_support": support,
+        "timezone": timezone,
+        "daily_start_hour": start_hour,
+        "coverage": coverage,
+        "training_eligible_years": eligible,
+        "held_out_years": heldout,
+        "excluded_years": excluded,
+        "coldest_year": coldest,
+        "external_profile_years": external_years,
+        "nedu_years": nedu_years,
+        "crisis_year": crisis_year,
+        "common_support": support,
         "heating_season_mean_temp_c": {str(y): float(v) for y, v in temperatures.items()},
         "heating_season_definition": "Jan-Mar and Oct-Dec within each year",
         "annual_total_definition": "sum of measurements on the common support (measured and, in A* years, covered by the external profile); identical for every method",
         "relative_error_definition": "(predicted - measured) / measured; null if measured is zero",
         "worst_case_definition": "signed error with largest absolute magnitude; nRMSE uses maximum",
-        "summary_percentages": True, "metrics_json_relative_errors_are_fractions": True,
-        "source": {"demand": carrier_settings["demand"], "weather": settings["weather"], "external_profile": external_settings,
-                   "nedu": settings.get("nedu") if nedu is not None else None},
+        "summary_percentages": True,
+        "metrics_json_relative_errors_are_fractions": True,
+        "source": {
+            "demand": carrier_settings["demand"],
+            "weather": settings["weather"],
+            "external_profile": external_settings,
+            "nedu": settings.get("nedu") if nedu is not None else None,
+        },
         "boosting_settings": settings.get("boosting", {}),
-        "versions": {"python": platform.python_version(), **{p: version(p) for p in ["pandas", "numpy", "scikit-learn", "holidays"]}},
+        "versions": {
+            "python": platform.python_version(),
+            **{p: version(p) for p in ["pandas", "numpy", "scikit-learn", "holidays"]},
+        },
         "compute_seconds_before_report": time.perf_counter() - started,
     }
     payload = write_report(output, records, metadata, predictions)

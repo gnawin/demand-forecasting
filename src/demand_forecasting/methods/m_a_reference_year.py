@@ -44,10 +44,15 @@ class ReferenceYear(Method):
         result = pd.Series(values, index=heldout_features.index, name=self.name)
         missing = result.isna()
         if missing.any():
-            LOG.warning("A1: filling %d unmapped/missing reference slots with training weekday/hour means.", missing.sum())
-            fallback_keys = pd.MultiIndex.from_arrays([
-                heldout_features.loc[missing, "weekday"], heldout_features.loc[missing, "hour"],
-            ])
+            LOG.warning(
+                "A1: filling %d unmapped/missing reference slots with training weekday/hour means.", missing.sum()
+            )
+            fallback_keys = pd.MultiIndex.from_arrays(
+                [
+                    heldout_features.loc[missing, "weekday"],
+                    heldout_features.loc[missing, "hour"],
+                ]
+            )
             result.loc[missing] = self.fallback.reindex(fallback_keys).to_numpy()
         if result.isna().any():
             raise ValueError("Insufficient training weekday/hour observations for A1.")

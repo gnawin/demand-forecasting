@@ -12,6 +12,7 @@ import pandas as pd
 
 from .nedu import NEDU_STATION_WEIGHTS, old_tac, station_tac
 
+
 def utc_index(values: pd.Series, timezone: str | None = None) -> pd.DatetimeIndex:
     if pd.Timestamp(values.iloc[0]).tzinfo is None:
         if timezone is None:
@@ -27,8 +28,13 @@ def utc_index(values: pd.Series, timezone: str | None = None) -> pd.DatetimeInde
 
 
 def read_demand(
-    settings: dict, base: Path, *, daily_label: str, daily_start_hour: int,
-    timezone: str, years: list[int],
+    settings: dict,
+    base: Path,
+    *,
+    daily_label: str,
+    daily_start_hour: int,
+    timezone: str,
+    years: list[int],
 ) -> pd.Series:
     kind = settings.get("format", "csv")
     if kind == "entsoe_api":
@@ -149,7 +155,7 @@ def read_knmi(path: Path, stations: list[int] | None = None) -> pd.DataFrame:
     names = [name.strip() for name in lines[header_rows[-1]].lstrip("# ").split(",")]
     # Station downloads put an uncommented legend above the header; data follow it.
     body = "\n".join(
-        line for line in lines[header_rows[-1] + 1:] if line.strip() and not line.lstrip().startswith("#")
+        line for line in lines[header_rows[-1] + 1 :] if line.strip() and not line.lstrip().startswith("#")
     )
     frame = pd.read_csv(io.StringIO(body), names=names, skipinitialspace=True, na_values=["", " "])
     required = {"STN", "YYYYMMDD", "HH", "T", "FH", "Q"}
@@ -163,12 +169,15 @@ def read_knmi(path: Path, stations: list[int] | None = None) -> pd.DataFrame:
         raise ValueError("KNMI HH must be in 1..24 (hour ending).")
     times = pd.to_datetime(frame["YYYYMMDD"].astype(str), format="%Y%m%d", utc=True)
     times += pd.to_timedelta(frame["HH"] - 1, unit="h")
-    data = pd.DataFrame({
-        "station": frame["STN"].to_numpy(),
-        "temp_c": frame["T"].replace(-9999, np.nan).to_numpy() / 10,
-        "wind_ms": frame["FH"].replace(-9999, np.nan).to_numpy() / 10,
-        "ghi_wm2": frame["Q"].replace(-9999, np.nan).to_numpy() * 10000 / 3600,
-    }, index=pd.DatetimeIndex(times, name="timestamp_utc"))
+    data = pd.DataFrame(
+        {
+            "station": frame["STN"].to_numpy(),
+            "temp_c": frame["T"].replace(-9999, np.nan).to_numpy() / 10,
+            "wind_ms": frame["FH"].replace(-9999, np.nan).to_numpy() / 10,
+            "ghi_wm2": frame["Q"].replace(-9999, np.nan).to_numpy() * 10000 / 3600,
+        },
+        index=pd.DatetimeIndex(times, name="timestamp_utc"),
+    )
     if "FF" in frame:
         data["ff_ms"] = frame["FF"].replace(-9999, np.nan).to_numpy() / 10
     return data
@@ -231,8 +240,10 @@ def read_weather(settings: dict, base: Path) -> pd.DataFrame:
     values = stacked[columns + ["tac"]]
     # Weighted mean over the stations present in each hour; missing stations renormalise the weights.
     present = values.notna().mul(weight, axis=0)
-    weather = (values.fillna(0).mul(weight, axis=0).groupby(level="timestamp_utc").sum()
-               / present.groupby(level="timestamp_utc").sum())
+    weather = (
+        values.fillna(0).mul(weight, axis=0).groupby(level="timestamp_utc").sum()
+        / present.groupby(level="timestamp_utc").sum()
+    )
     weather = weather.where(present.groupby(level="timestamp_utc").sum() > 0).sort_index()
     # The pre-2016 TAC rule used De Bilt only.
     reference = per_station.get(260, per_station[stations[0]] if len(stations) == 1 else None)

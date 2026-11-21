@@ -46,17 +46,26 @@ def compact_summary(summary: pd.DataFrame) -> pd.DataFrame:
         "cold_spell_mean_error_pct": "cold_spell_mean_relative_error",
     }
     for label, metric in headline.items():
-        statistics = ("mean", "mean_absolute", "worst", "coldest_year") if metric in {
-            "peak_week_relative_error", "top_1pct_measured_relative_error",
-            "cold_spell_mean_relative_error",
-        } else ("mean", "worst", "coldest_year")
+        statistics = (
+            ("mean", "mean_absolute", "worst", "coldest_year")
+            if metric
+            in {
+                "peak_week_relative_error",
+                "top_1pct_measured_relative_error",
+                "cold_spell_mean_relative_error",
+            }
+            else ("mean", "worst", "coldest_year")
+        )
         for statistic in statistics:
             compact[f"{label}_{statistic}"] = 100 * pd.to_numeric(summary[f"{metric}_{statistic}"])
     return pd.DataFrame(compact)
 
 
 def write_report(
-    output: Path, records: list[dict], metadata: dict, predictions: dict[int, pd.DataFrame],
+    output: Path,
+    records: list[dict],
+    metadata: dict,
+    predictions: dict[int, pd.DataFrame],
 ) -> dict:
     tables = output / "tables"
     tables.mkdir(parents=True, exist_ok=True)
@@ -74,16 +83,20 @@ def write_report(
         compact_summary(external_summary).to_csv(tables / "summary_external_years.csv", index=False)
     pd.DataFrame(metadata["coverage"]).to_csv(tables / "coverage.csv", index=False)
     cold_rows = [
-        {"year": r["year"], "method": r["method"], **spell}
-        for r in records for spell in r["metrics"]["cold_spells"]
+        {"year": r["year"], "method": r["method"], **spell} for r in records for spell in r["metrics"]["cold_spells"]
     ]
     if cold_rows:
         pd.json_normalize(cold_rows).to_csv(tables / "cold_spells.csv", index=False)
-    pd.DataFrame([
-        {"year": r["year"], "method": r["method"], **r["unrescaled_level"]}
-        for r in records if r.get("unrescaled_level")
-    ], columns=["year", "method", "predicted_total", "measured_total", "error", "relative_error"]).to_csv(
-        tables / "unrescaled_level.csv", index=False,
+    pd.DataFrame(
+        [
+            {"year": r["year"], "method": r["method"], **r["unrescaled_level"]}
+            for r in records
+            if r.get("unrescaled_level")
+        ],
+        columns=["year", "method", "predicted_total", "measured_total", "error", "relative_error"],
+    ).to_csv(
+        tables / "unrescaled_level.csv",
+        index=False,
     )
     payload = {"metadata": metadata, "aggregate": aggregated, "runs": records}
     (output / "metrics.json").write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
@@ -91,6 +104,13 @@ def write_report(
     prediction_dir.mkdir(exist_ok=True)
     for year, frame in predictions.items():
         frame.rename_axis("timestamp_utc").to_parquet(prediction_dir / f"{year}.parquet")
-    save_figures(predictions, yearly, metadata["coldest_year"], output / "figures",
-                 metadata["resolution"], metadata["units"], external_years)
+    save_figures(
+        predictions,
+        yearly,
+        metadata["coldest_year"],
+        output / "figures",
+        metadata["resolution"],
+        metadata["units"],
+        external_years,
+    )
     return payload

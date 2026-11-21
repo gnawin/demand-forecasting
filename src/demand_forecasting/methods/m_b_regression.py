@@ -19,10 +19,12 @@ class Regression(Method):
 
     def fit(self, train: pd.DataFrame) -> None:
         train = train.dropna(subset=["value", *self.numeric])
-        encoder = ColumnTransformer([
-            ("numeric", StandardScaler(), self.numeric),
-            ("calendar", OneHotEncoder(handle_unknown="ignore", sparse_output=False), CATEGORICAL),
-        ])
+        encoder = ColumnTransformer(
+            [
+                ("numeric", StandardScaler(), self.numeric),
+                ("calendar", OneHotEncoder(handle_unknown="ignore", sparse_output=False), CATEGORICAL),
+            ]
+        )
         self.model = make_pipeline(encoder, Ridge(alpha=1.0))
         self.model.fit(train, train["value"])
 

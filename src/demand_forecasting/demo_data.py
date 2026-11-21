@@ -41,21 +41,31 @@ def generate(destination: Path, first: int = 2015, last: int = 2024) -> Path:
         "timestamp_utc",
     ).to_csv(destination / "external.csv")
     config = {
-        "timezone": "Europe/Amsterdam", "years": list(range(first, last + 1)),
-        "resolution": "auto", "minimum_coverage": 0.9, "methods": ["A1", "B", "C"],
-        "processed_dir": "processed", "results_dir": "results",
+        "timezone": "Europe/Amsterdam",
+        "years": list(range(first, last + 1)),
+        "resolution": "auto",
+        "minimum_coverage": 0.9,
+        "methods": ["A1", "B", "C"],
+        "processed_dir": "processed",
+        "results_dir": "results",
         "weather": {"path": "weather.csv", "format": "csv"},
         "carriers": {
             "electricity": {
-                "demand": {"path": "electricity.csv"}, "units": "synthetic MW",
-                "daily_start_hour": 0, "external_profile": "external.csv",
+                "demand": {"path": "electricity.csv"},
+                "units": "synthetic MW",
+                "daily_start_hour": 0,
+                "external_profile": "external.csv",
             },
             "heat": {
-                "demand": {"path": "heat.csv"}, "units": "synthetic daily mean MW",
-                "daily_start_hour": 6, "daily_label": "date",
+                "demand": {"path": "heat.csv"},
+                "units": "synthetic daily mean MW",
+                "daily_start_hour": 6,
+                "daily_label": "date",
             },
         },
-        "cold_spells": [{"name": "Synthetic winter window", "start": f"{first + 1}-02-01", "end": f"{first + 1}-02-10"}],
+        "cold_spells": [
+            {"name": "Synthetic winter window", "start": f"{first + 1}-02-01", "end": f"{first + 1}-02-10"}
+        ],
         "boosting": {"backend": "sklearn", "max_iter": 500, "threads": 2, "random_seed": 42},
         "data_kind": "synthetic",
     }

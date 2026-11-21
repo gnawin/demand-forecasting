@@ -9,7 +9,8 @@ Frozen models, metrics and result gates are defined in [spec.md](spec.md).
 |---|---|---|---|
 | Baseline | done | main | 45 tests passed on Python 3.12.10; heat ran; summary saved to `results/baseline/summary.csv`. |
 | 0.1 | done | 9a31479 | Python 3.13.1; all pins unchanged; 45 tests passed; heat baseline identical within absolute 1e-9. |
-| 0.2 | done | this item commit | Standard src layout, git moves; 45 tests passed; heat baseline PASS. |
+| 0.2 | done | 2044648 | Standard src layout, git moves; 45 tests passed; heat baseline PASS. |
+| 0.3 | done | this item commit | Ruff 0.17.6 check/format clean; 45 tests passed; heat baseline PASS. |
 
 ## Engineering criteria
 
@@ -39,6 +40,8 @@ None recorded yet.
 
 0.2: imports in all seven existing test files changed from `src` to
 `demand_forecasting`; no assertions or test behavior changed.
+0.3: existing tests also receive the explicitly requested Ruff formatting and
+safe lint fixes; no assertions are relaxed or deleted.
 
 ## Surprising results and leakage checks
 

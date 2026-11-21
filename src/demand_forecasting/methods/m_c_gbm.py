@@ -56,29 +56,45 @@ class GradientBoosting(Method):
                 from lightgbm import LGBMRegressor, early_stopping
 
                 self.model = LGBMRegressor(
-                    n_estimators=maximum, learning_rate=rate, num_leaves=31,
-                    min_child_samples=50, random_state=seed, n_jobs=threads, verbosity=-1,
+                    n_estimators=maximum,
+                    learning_rate=rate,
+                    num_leaves=31,
+                    min_child_samples=50,
+                    random_state=seed,
+                    n_jobs=threads,
+                    verbosity=-1,
                 )
                 self.model.fit(
-                    x.loc[~valid], y.loc[~valid], eval_set=[(x.loc[valid], y.loc[valid])],
+                    x.loc[~valid],
+                    y.loc[~valid],
+                    eval_set=[(x.loc[valid], y.loc[valid])],
                     callbacks=[early_stopping(patience, verbose=False)],
                 )
                 best_iteration = self.model.best_iteration_
             else:
                 # Explicit validation arrays avoid sklearn's default random-row split.
                 self.model = HistGradientBoostingRegressor(
-                    learning_rate=rate, max_leaf_nodes=31, min_samples_leaf=50,
-                    max_iter=maximum, early_stopping=True, scoring="loss",
-                    n_iter_no_change=patience, tol=1e-7, random_state=seed,
+                    learning_rate=rate,
+                    max_leaf_nodes=31,
+                    min_samples_leaf=50,
+                    max_iter=maximum,
+                    early_stopping=True,
+                    scoring="loss",
+                    n_iter_no_change=patience,
+                    tol=1e-7,
+                    random_state=seed,
                 )
                 self.model.fit(x.loc[~valid], y.loc[~valid], X_val=x.loc[valid], y_val=y.loc[valid])
                 # sklearn keeps the final patience rounds; retain the actual best iteration.
                 best_iteration = max(1, int(np.argmax(self.model.validation_score_[1:])) + 1)
                 self.prediction_iterations = best_iteration
         self.metadata = {
-            "backend": self.backend, "best_iteration": int(best_iteration),
-            "training_rows": int((~valid).sum()), "validation_rows": int(valid.sum()),
-            "validation_split": "10% of local training days", "random_seed": seed,
+            "backend": self.backend,
+            "best_iteration": int(best_iteration),
+            "training_rows": int((~valid).sum()),
+            "validation_rows": int(valid.sum()),
+            "validation_split": "10% of local training days",
+            "random_seed": seed,
         }
 
     def predict(self, heldout_features: pd.DataFrame, annual_total: float) -> pd.Series:

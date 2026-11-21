@@ -23,9 +23,18 @@ dependencies = [
 entsoe = ["entsoe-py>=0.6"]
 lightgbm = ["lightgbm>=4.3"]
 test = ["pytest>=8"]
+dev = ["ruff"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
