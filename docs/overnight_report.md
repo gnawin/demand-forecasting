@@ -20,7 +20,8 @@ the already installed system Python 3.12 `pypdf` was used for read-only inspecti
 | 0.2 | done | 2044648 | Standard src layout, git moves; 45 tests passed; heat baseline PASS. |
 | 0.3 | done | 4fdcf77 | Ruff 0.17.6 check/format clean; 45 tests passed; heat baseline PASS. |
 | 0.4 | done | 4045ae3 | Two zip files renamed with git; 45 tests passed, heat baseline PASS, Ruff clean. |
-| 0.5 | done | this item commit | Ignore entries added; 45 tests passed, heat baseline PASS, Ruff clean. |
+| 0.5 | done | 4f3c0ff | Ignore entries added; 45 tests passed, heat baseline PASS, Ruff clean. |
+| 0.6 | done | this item commit | README rewritten; original input table retained; 45 tests passed, heat baseline PASS, Ruff clean. |
 
 ## Engineering criteria
 
