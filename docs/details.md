@@ -14,6 +14,10 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
   This separate runner leaves the existing `run_loyo` methods and summary
   unchanged. Training years are the other years within each reported window.
   Result tables use relative fractions; multiply by 100 for percentages.
+- Frozen learned-model comparison: `python -m demand_forecasting.model_comparison`.
+  The HYB residual learner receives inner-LOYO LIN2 predictions, never
+  in-sample backbone predictions. Closest-year ties are explicitly skipped
+  because the current specification supplies no tie-break.
 
 - macOS/Linux: `python3.13 -m venv .venv` and `source .venv/bin/activate`.
 - `--carrier all` runs every carrier defined in `config.yaml`.

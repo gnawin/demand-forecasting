@@ -26,7 +26,8 @@ the already installed system Python 3.12 `pypdf` was used for read-only inspecti
 | 1.2 | done | 9078a89 | Result 3; all fields found; 46 tests passed; heat baseline PASS; Ruff clean. |
 | 1.3 | partly | f050100 | Result 4; split, means and slopes done; weekend effects unspecified; 47 tests passed, baseline PASS, Ruff clean. |
 | 1.4 | done | 04c3003 | Result 5; all eight GXX years read; 49 tests passed; baseline PASS; Ruff clean. |
-| 1.5 | done | this item commit | Result 6; all three windows; 52 tests passed including held-out-demand permutation; Ruff clean. |
+| 1.5 | done | 9665f09 | Result 6; all three windows; 52 tests passed including held-out-demand permutation; baseline PASS; Ruff clean. |
+| 1.6 | partly | this item commit | Result 7; four models and bootstrap done; tied closest-year folds skipped; 55 tests passed; Ruff clean. |
 
 ## Engineering criteria
 
@@ -68,6 +69,9 @@ These documented layouts are parsed directly; no values were approximated.
   weekend/weekday mean contrast or a weather-adjusted coefficient, nor its
   percentage denominator. All-year and Jun-Aug weekend effects are skipped;
   the specified daily levels and univariate temperature slopes are computed.
+- 1.6 closest-year training: a tie at the one- or three-year selection boundary
+  has no specified tie-break. Run uniquely defined subsets and record all tied
+  held-out years as skipped; do not choose earlier/later years arbitrarily.
 
 ## Existing tests changed
 
@@ -84,3 +88,8 @@ R1-R5 held-out predictions are unchanged within absolute 1e-9. Feature matrices
 exclude demand and residuals; scaling and RidgeCV see only training years.
 The low learned errors are conditional annual-total reconstructions, not
 forecasts of annual levels. No parameters were changed after inspecting results.
+HYB tests also verify disjoint inner training/prediction years and a full-training
+backbone for the outer held-out year. LIN1, TREE and HYB predictions are invariant
+to held-out daily-demand permutation. The measured mean HYB gain over LIN2 is
+1.3499%, with 95% year-bootstrap interval -1.8532% to +4.9463%, positive in 7/11
+years; this result was retained without tuning.

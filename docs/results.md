@@ -358,3 +358,146 @@ Setup: fixed official-volume R1/R2/R3, LIN2 on rest (R4), LIN2 on DIS (R5). Vali
 | 2015-2023 | R2 | 2023 | 365 | 3.47096 | 0.174561 | 0.145962 | 0.168751 | -0.183758 |  |  |
 | 2015-2023 | R4 | 2023 | 365 | 3.47096 | 0.0615581 | 0.0542049 | 0.0454655 | -0.0187516 |  |  |
 | 2015-2023 | R5 | 2023 | 365 | 3.47096 | 0.0624564 | 0.0530613 | 0.0338769 | -0.01335 |  |  |
+
+## Result 7 — Learned models on DIS (1.6) (2026-11-21)
+
+Setup: LIN1/LIN2 use StandardScaler and RidgeCV on training years only, TREE has the frozen 300-iteration settings, HYB uses an inner leave-one-year-out LIN2 base. Window/validation: 2015-2025 outer leave-one-year-out, ten training years per fold. Weather lags are continuous; first six 2015 days dropped; missing daily observations excluded for all four models. Predictions are rescaled to the held-out measured total on this common support. Cold10 threshold is over the whole 2015-2025 evaluated period. Errors/gains are fractions. Bootstrap: 5000 year resamples, default_rng(0), percentile 95% interval. Closest-year variants run only when the selected set is unique: ties at the boundary are unspecified and skipped. Their subset means are not full-window counterparts of the references.
+
+### summary
+
+[CSV](tables/result-7/summary.csv)
+
+| method | nrmse_all | nrmse_heat | nrmse_cold10 | peak_week | cold_spell_2018 | cold_spell_2021 | peak_week_mean_absolute | peak_week_min | peak_week_max | years |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LIN1 | 0.0757435 | 0.057021 | 0.0487238 | -0.0400596 | -0.0410578 | -0.0573972 | 0.0400596 | -0.0594235 | -0.0263085 | 11 |
+| LIN2 | 0.0567622 | 0.0465378 | 0.0369835 | -0.00795904 | -0.010517 | -0.0253426 | 0.0141629 | -0.0399368 | 0.0133779 | 11 |
+| TREE | 0.0639973 | 0.0557569 | 0.0503782 | -0.0278904 | -0.0762704 | -0.0894463 | 0.0330334 | -0.103904 | 0.0244147 | 11 |
+| HYB | 0.056036 | 0.0481517 | 0.0405953 | -0.0120798 | -0.018154 | -0.0607339 | 0.0206622 | -0.0582353 | 0.0171915 | 11 |
+
+### by_year
+
+[CSV](tables/result-7/by_year.csv)
+
+| method | year | days | cold_threshold_c | nrmse_all | nrmse_heat | nrmse_cold10 | peak_week | cold_spell_2018 | cold_spell_2021 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LIN1 | 2015 | 359 | 3.47102 | 0.0630838 | 0.0431916 | 0.0325874 | -0.0296922 |  |  |
+| LIN2 | 2015 | 359 | 3.47102 | 0.045223 | 0.0349612 | 0.0231969 | 0.00979633 |  |  |
+| TREE | 2015 | 359 | 3.47102 | 0.0473801 | 0.0392385 | 0.028143 | -0.00127529 |  |  |
+| HYB | 2015 | 359 | 3.47102 | 0.0417696 | 0.0347757 | 0.0266944 | 0.0171915 |  |  |
+| LIN1 | 2016 | 366 | 3.47102 | 0.0650211 | 0.0498187 | 0.0495066 | -0.0323037 |  |  |
+| LIN2 | 2016 | 366 | 3.47102 | 0.0460979 | 0.0382724 | 0.0349951 | -0.00981581 |  |  |
+| TREE | 2016 | 366 | 3.47102 | 0.0527738 | 0.0463698 | 0.0393126 | -0.010773 |  |  |
+| HYB | 2016 | 366 | 3.47102 | 0.0490098 | 0.043042 | 0.0390741 | -0.00774138 |  |  |
+| LIN1 | 2017 | 365 | 3.47102 | 0.0627351 | 0.0475129 | 0.0444775 | -0.0347318 |  |  |
+| LIN2 | 2017 | 365 | 3.47102 | 0.0435754 | 0.0349078 | 0.0326365 | 0.00330255 |  |  |
+| TREE | 2017 | 365 | 3.47102 | 0.0486012 | 0.0421162 | 0.0397653 | -0.00102033 |  |  |
+| HYB | 2017 | 365 | 3.47102 | 0.0448021 | 0.0380331 | 0.038403 | 0.0116961 |  |  |
+| LIN1 | 2018 | 365 | 3.47102 | 0.0661214 | 0.049343 | 0.052612 | -0.0471365 | -0.0410578 |  |
+| LIN2 | 2018 | 365 | 3.47102 | 0.0465608 | 0.0366269 | 0.0356276 | -0.00445435 | -0.010517 |  |
+| TREE | 2018 | 365 | 3.47102 | 0.0777865 | 0.0683497 | 0.0814707 | -0.103904 | -0.0762704 |  |
+| HYB | 2018 | 365 | 3.47102 | 0.0462121 | 0.0388229 | 0.0369275 | -0.0187729 | -0.018154 |  |
+| LIN1 | 2019 | 365 | 3.47102 | 0.0678458 | 0.0496633 | 0.0351479 | -0.0273111 |  |  |
+| LIN2 | 2019 | 365 | 3.47102 | 0.0489463 | 0.0390326 | 0.0247458 | 0.0133779 |  |  |
+| TREE | 2019 | 365 | 3.47102 | 0.0447965 | 0.0377657 | 0.0236808 | 0.00387179 |  |  |
+| HYB | 2019 | 365 | 3.47102 | 0.0424459 | 0.0352233 | 0.0245838 | 0.0118655 |  |  |
+| LIN1 | 2020 | 366 | 3.47102 | 0.0840156 | 0.0523646 | 0.0457402 | -0.0399106 |  |  |
+| LIN2 | 2020 | 366 | 3.47102 | 0.05484 | 0.0434398 | 0.0425343 | -0.0270305 |  |  |
+| TREE | 2020 | 366 | 3.47102 | 0.0617893 | 0.0536158 | 0.0491193 | -0.0442338 |  |  |
+| HYB | 2020 | 366 | 3.47102 | 0.0509937 | 0.0434315 | 0.0369417 | -0.0312665 |  |  |
+| LIN1 | 2021 | 365 | 3.47102 | 0.0644301 | 0.0537564 | 0.0482847 | -0.0594235 |  | -0.0573972 |
+| LIN2 | 2021 | 365 | 3.47102 | 0.0545824 | 0.043141 | 0.0372612 | -0.0181396 |  | -0.0253426 |
+| TREE | 2021 | 365 | 3.47102 | 0.0662928 | 0.0600848 | 0.0641555 | -0.0892167 |  | -0.0894463 |
+| HYB | 2021 | 365 | 3.47102 | 0.0578812 | 0.0488128 | 0.0487063 | -0.0541301 |  | -0.0607339 |
+| LIN1 | 2022 | 365 | 3.47102 | 0.119466 | 0.101228 | 0.0704195 | -0.0337097 |  |  |
+| LIN2 | 2022 | 365 | 3.47102 | 0.112647 | 0.101692 | 0.0697632 | 0.00764434 |  |  |
+| TREE | 2022 | 365 | 3.47102 | 0.11459 | 0.104485 | 0.0817953 | 0.0244147 |  |  |
+| HYB | 2022 | 365 | 3.47102 | 0.111675 | 0.101567 | 0.0726632 | 0.00645025 |  |  |
+| LIN1 | 2023 | 365 | 3.47102 | 0.0846402 | 0.0675169 | 0.0558629 | -0.0263085 |  |  |
+| LIN2 | 2023 | 365 | 3.47102 | 0.0583607 | 0.0498568 | 0.032516 | -0.00381491 |  |  |
+| TREE | 2023 | 365 | 3.47102 | 0.0686037 | 0.0598911 | 0.04533 | -0.00638621 |  |  |
+| HYB | 2023 | 365 | 3.47102 | 0.0575702 | 0.0499504 | 0.0320824 | -0.0013379 |  |  |
+| LIN1 | 2024 | 366 | 3.47102 | 0.0769446 | 0.0549774 | 0.0565986 | -0.0549973 |  |  |
+| LIN2 | 2024 | 366 | 3.47102 | 0.0565115 | 0.044843 | 0.0390598 | -0.0399368 |  |  |
+| TREE | 2024 | 366 | 3.47102 | 0.0604744 | 0.051079 | 0.0555223 | -0.0577706 |  |  |
+| HYB | 2024 | 366 | 3.47102 | 0.0576559 | 0.0487318 | 0.0473272 | -0.0582353 |  |  |
+| LIN1 | 2025 | 365 | 3.47102 | 0.0788746 | 0.0578583 | 0.0447247 | -0.0551307 |  |  |
+| LIN2 | 2025 | 365 | 3.47102 | 0.0570386 | 0.0451426 | 0.0344822 | -0.0184786 |  |  |
+| TREE | 2025 | 365 | 3.47102 | 0.0608812 | 0.0503301 | 0.045866 | -0.0205009 |  |  |
+| HYB | 2025 | 365 | 3.47102 | 0.0563811 | 0.0472781 | 0.0431452 | -0.00859682 |  |  |
+
+### hybrid_gain_by_year
+
+[CSV](tables/result-7/hybrid_gain_by_year.csv)
+
+| year | relative_gain |
+| --- | --- |
+| 2015 | 0.0763638 |
+| 2016 | -0.0631695 |
+| 2017 | -0.0281512 |
+| 2018 | 0.00748942 |
+| 2019 | 0.132808 |
+| 2020 | 0.0701357 |
+| 2021 | -0.0604372 |
+| 2022 | 0.0086337 |
+| 2023 | 0.0135444 |
+| 2024 | -0.0202512 |
+| 2025 | 0.0115274 |
+
+### hybrid_gain_summary
+
+[CSV](tables/result-7/hybrid_gain_summary.csv)
+
+| mean_gain | positive_years | years | bootstrap_lower | bootstrap_upper | resamples |
+| --- | --- | --- | --- | --- | --- |
+| 0.0134994 | 7 | 11 | -0.0185315 | 0.0494629 | 5000 |
+
+### closest_year_selection
+
+[CSV](tables/result-7/closest_year_selection.csv)
+
+| year | training_count | status | training_years |
+| --- | --- | --- | --- |
+| 2015 | 1 | done | 2016 |
+| 2015 | 3 | done | 2016,2017,2018 |
+| 2016 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2016 | 3 | done | 2015,2017,2018 |
+| 2017 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2017 | 3 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2018 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2018 | 3 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2019 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2019 | 3 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2020 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2020 | 3 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2021 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2021 | 3 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2022 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2022 | 3 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2023 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2023 | 3 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2024 | 1 | skipped | Unspecified closest-year tie at the training-set boundary. |
+| 2024 | 3 | done | 2022,2023,2025 |
+| 2025 | 1 | done | 2024 |
+| 2025 | 3 | done | 2022,2023,2024 |
+
+### closest_year_by_year
+
+[CSV](tables/result-7/closest_year_by_year.csv)
+
+| method | year | days | cold_threshold_c | nrmse_all | nrmse_heat | nrmse_cold10 | peak_week | cold_spell_2018 | cold_spell_2021 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LIN2_closest_1 | 2015 | 359 | 3.47102 | 0.0484078 | 0.0385487 | 0.0222418 | -0.00500351 |  |  |
+| LIN2_closest_3 | 2015 | 359 | 3.47102 | 0.0405362 | 0.0307572 | 0.0197482 | 0.00135333 |  |  |
+| LIN2_closest_3 | 2016 | 366 | 3.47102 | 0.0424128 | 0.0335261 | 0.0317039 | -0.017234 |  |  |
+| LIN2_closest_3 | 2024 | 366 | 3.47102 | 0.058114 | 0.0473705 | 0.0304574 | 0.0105258 |  |  |
+| LIN2_closest_1 | 2025 | 365 | 3.47102 | 0.0515863 | 0.0402632 | 0.0243642 | -0.000132741 |  |  |
+| LIN2_closest_3 | 2025 | 365 | 3.47102 | 0.0565945 | 0.0449687 | 0.0278364 | 0.0216061 |  |  |
+
+### closest_year_summary
+
+[CSV](tables/result-7/closest_year_summary.csv)
+
+| method | nrmse_all | nrmse_heat | nrmse_cold10 | peak_week | cold_spell_2018 | cold_spell_2021 | peak_week_mean_absolute | peak_week_min | peak_week_max | years |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LIN2_closest_1 | 0.049997 | 0.0394059 | 0.023303 | -0.00256812 |  |  | 0.00256812 | -0.00500351 | -0.000132741 | 2 |
+| LIN2_closest_3 | 0.0494144 | 0.0391556 | 0.0274365 | 0.00406279 |  |  | 0.0126798 | -0.017234 | 0.0216061 | 4 |

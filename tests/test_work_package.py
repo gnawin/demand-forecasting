@@ -6,7 +6,14 @@ from demand_forecasting.align import daily_grid
 from demand_forecasting.extract_volumes import parse_annual_page
 from demand_forecasting.features import build_features
 from demand_forecasting.gxx import parse_gxx
-from demand_forecasting.learned import daily_lags, linear_features, linear_prediction, normalized_target
+from demand_forecasting.learned import (
+    daily_lags,
+    linear_features,
+    linear_prediction,
+    model_prediction,
+    normalized_target,
+)
+from demand_forecasting.model_comparison import closest_years, hybrid_gain
 from demand_forecasting.reconstructions import compare_window, reconstruct
 from demand_forecasting.scope import profile_scope, scope_statistics
 from demand_forecasting.work_metrics import nrmse, score_year, summarize
@@ -144,3 +151,50 @@ def test_metrics_on_measured_peak_fixed_windows_and_yearwise_summary():
     assert result["peak_week"] == pytest.approx(-0.05)
     assert result["peak_week_mean_absolute"] == pytest.approx(0.15)
     assert result["peak_week_min"] == -0.2 and result["peak_week_max"] == pytest.approx(0.1)
+
+
+def test_closest_years_do_not_invent_a_tie_break():
+    years = list(range(2015, 2026))
+    assert closest_years(years, 2015, 3) == [2016, 2017, 2018]
+    assert closest_years(years, 2016, 3) == [2015, 2017, 2018]
+    with pytest.raises(ValueError, match="tie"):
+        closest_years(years, 2020, 1)
+    with pytest.raises(ValueError, match="tie"):
+        closest_years(years, 2020, 3)
+
+
+def test_hybrid_gain_bootstraps_paired_years_reproducibly():
+    rows = pd.DataFrame(
+        {"year": [2018, 2019] * 2, "method": ["LIN2"] * 2 + ["HYB"] * 2, "nrmse_all": [0.1, 0.2, 0.09, 0.22]}
+    )
+    gain, summary = hybrid_gain(rows)
+    np.testing.assert_allclose(gain["relative_gain"], [0.1, -0.1])
+    assert summary.iloc[0]["mean_gain"] == pytest.approx(0)
+    assert summary.iloc[0]["positive_years"] == 1
+    assert summary.iloc[0]["bootstrap_lower"] == pytest.approx(-0.1)
+    pd.testing.assert_frame_equal(summary, hybrid_gain(rows)[1])
+
+
+def test_tree_hybrid_and_linear1_do_not_use_heldout_demand_and_hybrid_base_is_oof(monkeypatch):
+    import demand_forecasting.learned as learned
+
+    train = daily_fixture()
+    test = train.iloc[-30:].copy()
+    test["year"] = 2020
+    test.index = test.index + pd.DateOffset(years=1)
+    calls = []
+    original = learned.linear_prediction
+
+    def checked_linear(inner_train, inputs, enhanced=True):
+        calls.append((set(inner_train["year"]), set(inputs["year"])))
+        return original(inner_train, inputs, enhanced)
+
+    monkeypatch.setattr(learned, "linear_prediction", checked_linear)
+    for method in ("LIN1", "TREE", "HYB"):
+        prediction = model_prediction(train, test.drop(columns="value"), method)
+        test["value"] = test["value"].to_numpy()[::-1]
+        repeat = model_prediction(train, test.drop(columns="value"), method)
+        np.testing.assert_array_equal(prediction, repeat)
+        assert np.isfinite(prediction).all()
+    assert ({2018}, {2019}) in calls and ({2019}, {2018}) in calls
+    assert ({2018, 2019}, {2020}) in calls

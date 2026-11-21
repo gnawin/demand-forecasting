@@ -1,0 +1,23 @@
+year,training_count,status,training_years
+2015,1,done,2016
+2015,3,done,"2016,2017,2018"
+2016,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2016,3,done,"2015,2017,2018"
+2017,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2017,3,skipped,Unspecified closest-year tie at the training-set boundary.
+2018,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2018,3,skipped,Unspecified closest-year tie at the training-set boundary.
+2019,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2019,3,skipped,Unspecified closest-year tie at the training-set boundary.
+2020,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2020,3,skipped,Unspecified closest-year tie at the training-set boundary.
+2021,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2021,3,skipped,Unspecified closest-year tie at the training-set boundary.
+2022,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2022,3,skipped,Unspecified closest-year tie at the training-set boundary.
+2023,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2023,3,skipped,Unspecified closest-year tie at the training-set boundary.
+2024,1,skipped,Unspecified closest-year tie at the training-set boundary.
+2024,3,done,"2022,2023,2025"
+2025,1,done,2024
+2025,3,done,"2022,2023,2024"

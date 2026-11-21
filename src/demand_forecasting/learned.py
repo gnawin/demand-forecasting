@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import RidgeCV
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -73,3 +74,35 @@ def linear_prediction(train: pd.DataFrame, inputs: pd.DataFrame, enhanced: bool 
         model.fit(linear_features(train, enhanced), normalized_target(train))
         values = model.predict(linear_features(inputs, enhanced))
     return pd.Series(np.maximum(values, 1e-3), index=inputs.index)
+
+
+TREE_FEATURES = ["temp_c", "T1", "T2", "T3", "T7", "wind_ms", "ghi_wm2", "tac", "day_of_week", "day_of_year"]
+
+
+def model_prediction(train: pd.DataFrame, inputs: pd.DataFrame, method: str) -> pd.Series:
+    if "value" in inputs or set(train["year"]) & set(inputs["year"]):
+        raise ValueError("Predict using demand-free inputs from held-out years only.")
+    if method in {"LIN1", "LIN2"}:
+        return linear_prediction(train, inputs, enhanced=method == "LIN2")
+    if method not in {"TREE", "HYB"}:
+        raise ValueError(f"Unknown frozen model {method}.")
+    xtrain, xtest = train[TREE_FEATURES].copy(), inputs[TREE_FEATURES].copy()
+    target = normalized_target(train)
+    if method == "HYB":
+        if train["year"].nunique() < 2:
+            raise ValueError("HYB requires at least two training years for inner LOYO.")
+        oof = pd.Series(index=train.index, dtype=float)
+        for year in sorted(train["year"].unique()):
+            inner_train = train.loc[train["year"] != year]
+            inner_test = train.loc[train["year"] == year].drop(columns="value")
+            oof.loc[inner_test.index] = linear_prediction(inner_train, inner_test)
+        xtrain["base"] = oof
+        xtest["base"] = linear_prediction(train, inputs)
+        target = target / oof - 1
+    with threadpool_limits(limits=2):
+        model = HistGradientBoostingRegressor(random_state=0, max_iter=300, learning_rate=0.05, max_depth=4)
+        model.fit(xtrain, target)
+        prediction = pd.Series(model.predict(xtest), index=inputs.index)
+    if method == "HYB":
+        prediction = xtest["base"] * (1 + prediction)
+    return prediction
