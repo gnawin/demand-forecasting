@@ -4,6 +4,10 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 
 ## More run options
 
+- Add-only package 2 reports: `python -m demand_forecasting.work_package_2 --item 5.1 --verify-repeat`.
+  This runs the frozen ladder and drop-one variants without changing the
+  existing LIN1/LIN2 implementations or any earlier Result table.
+
 - Work item 1.2: install the authorized dev-only extractor with
   `python -m pip install pypdf`, then run
   `python -m demand_forecasting.extract_volumes`. It reads local archives only;

@@ -4,6 +4,8 @@
 - [details.md](details.md): input contracts, validation, methods and output definitions.
 - [results.md](results.md): dated empirical results and their limitations.
 - [spec.md](spec.md): current frozen work package and acceptance criteria.
+- [spec-2.md](spec-2.md): add-only ablation, training-set and weekend reports.
+- [overnight_report_2.md](overnight_report_2.md): second package's tables, status and preservation checks.
 - [technical_reference.md](technical_reference.md): technical background and historical environment.
 - [overnight_report.md](overnight_report.md): work-item status, engineering checks, gates and open points.
 - [presentation/standard_profiles_vs_learning.html](presentation/standard_profiles_vs_learning.html): main presentation.
@@ -41,6 +43,16 @@
 - [tables/result-13/reproducibility.csv](tables/result-13/reproducibility.csv): paired SHA-256 hashes from two complete runs.
 
 ## Output files
+
+- [tables/result-14/ladder_loyo.csv](tables/result-14/ladder_loyo.csv): ordered ladder, feature counts and all LOYO metrics.
+- [tables/result-14/ladder_forward.csv](tables/result-14/ladder_forward.csv): ladder forward metrics per year and mean, with R3.
+- [tables/result-14/drop_one_loyo.csv](tables/result-14/drop_one_loyo.csv): ordered drop-one LOYO metrics and feature counts.
+- [tables/result-14/drop_one_forward.csv](tables/result-14/drop_one_forward.csv): drop-one forward metrics per year and mean, with R3.
+- [tables/result-14/ladder_candidate.csv](tables/result-14/ladder_candidate.csv): the prescribed two-threshold candidate calculation.
+- [tables/result-14/group_contributions.csv](tables/result-14/group_contributions.csv): signed ladder and drop-one metric differences.
+- [tables/result-14/loyo_by_year.csv](tables/result-14/loyo_by_year.csv): ablation LOYO metrics and training membership per year.
+- [tables/result-14/forward_by_year.csv](tables/result-14/forward_by_year.csv): ablation forward metrics and training membership per year.
+- [tables/result-14/m5_identity.csv](tables/result-14/m5_identity.csv): M5 versus unchanged LIN2 prediction differences.
 
 - [outputs/hourly_heat_NL.csv](outputs/hourly_heat_NL.csv): reconstructed daily energy distributed with official intraday shares.
 - [outputs/hourly_heat_NL.md](outputs/hourly_heat_NL.md): the three required interpretation statements.
