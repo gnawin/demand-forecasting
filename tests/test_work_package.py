@@ -16,6 +16,7 @@ from demand_forecasting.learned import (
 from demand_forecasting.model_comparison import closest_years, hybrid_gain
 from demand_forecasting.reconstructions import compare_window, reconstruct
 from demand_forecasting.scope import profile_scope, scope_statistics
+from demand_forecasting.share_sensitivity import set_profile_share
 from demand_forecasting.work_metrics import nrmse, score_year, summarize
 
 
@@ -198,3 +199,16 @@ def test_tree_hybrid_and_linear1_do_not_use_heldout_demand_and_hybrid_base_is_oo
         assert np.isfinite(prediction).all()
     assert ({2018}, {2019}) in calls and ({2019}, {2018}) in calls
     assert ({2018, 2019}, {2020}) in calls
+
+
+def test_share_sensitivity_preserves_shape_and_leaves_r5_unchanged():
+    frame = daily_fixture()
+    scaled = set_profile_share(frame, 0.81)
+    totals = scaled.groupby("year")[["value", "profile_part"]].sum()
+    np.testing.assert_allclose(totals["profile_part"] / totals["value"], 0.81)
+    for year, group in frame.groupby("year"):
+        ratio = scaled.loc[group.index, "profile_part"] / group["profile_part"]
+        assert ratio.max() == pytest.approx(ratio.min())
+    _, original = compare_window(frame, [2018, 2019], ["R5"], [])
+    _, altered = compare_window(scaled, [2018, 2019], ["R5"], [])
+    np.testing.assert_array_equal(original["R5"], altered["R5"])
