@@ -29,7 +29,8 @@ the already installed system Python 3.12 `pypdf` was used for read-only inspecti
 | 1.5 | done | 9665f09 | Result 6; all three windows; 52 tests passed including held-out-demand permutation; baseline PASS; Ruff clean. |
 | 1.6 | partly | 9b22bb8 | Result 7; four models and bootstrap done; tied closest-year folds skipped; 55 tests passed; baseline PASS; Ruff clean. |
 | 1.7 | done | 3302a1d | Result 8; all six shares and applicable windows; 56 tests passed; R5 unchanged across shares; baseline PASS; Ruff clean. |
-| 3 | done | this item commit | Result 9; all six forward years; training membership retained; 57 tests passed; Ruff clean. |
+| 3 | done | ac869ec | Result 9; all six forward years; training membership retained; 57 tests passed; baseline PASS; Ruff clean. |
+| 4.1 | done | this item commit | Result 10; publisher MCF, mismatch and corrected volumes; 57 tests passed; baseline PASS; Ruff clean. |
 
 ## Engineering criteria
 

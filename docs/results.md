@@ -955,3 +955,23 @@ Setup: R3 is unchanged and all-official; R5_all and R4_all train on every earlie
 | R5_1 | 5 | 6 |
 | R5_3 | 6 | 6 |
 | R5_all | 6 | 6 |
+
+## Result 10 — Publisher's own figures (4.1) (2026-11-21)
+
+Setup: direct selection from the extracted annual-volume table, retaining source file/page. Window: 2015-2023. Validation: the publisher's figures, not independently measured model skill. MCF is dimensionless; mismatch is percent; weather-corrected volume is million m3.
+
+### publisher_figures
+
+[CSV](tables/result-10/publisher_figures.csv)
+
+| year | mcf_year_mean | mismatch_pct | weather_corrected_volume_mln_m3 | source_file | source_page |
+| --- | --- | --- | --- | --- | --- |
+| 2015 | 0.983 | 17.2 | 12783 | Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf | 1 |
+| 2016 | 0.995 | 11.8 | 13186 | Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf | 1 |
+| 2017 | 1.005 | 11.7 | 13231 | Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf | 1 |
+| 2018 | 0.995 | 11.7 | 13128 | Profielen-Aardgas-2020-versie-1.00-Platform-Verbruiksprofielen-NEDU-20190703-002.1.2.zip::Jaarverslag profielen aardgas 2018.pdf | 1 |
+| 2019 | 1.006 | 12.1 | 13132 | Profielen-aardgas-2021-versie-1.00-Platform-Verbruiksprofielen-NEDU-20200701-002.1.2.zip::Jaarverslag profielen aardgas 2019.pdf | 1 |
+| 2020 | 0.981 | 13.2 | 12627 | Profielen-aardgas-2023-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2021.pdf | 1 |
+| 2021 | 0.98 | 12.1 | 12441 | Profielen-aardgas-2023-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2021.pdf | 1 |
+| 2022 | 0.872 | 19.4 | 10747 | Profielen-aardgas-2024-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2022.pdf | 1 |
+| 2023 | 0.891 | 16.9 | 9165 | Profielen-aardgas-2025-v1.00.zip::Jaarverslag profielen aardgas 2023.pdf | 1 |
