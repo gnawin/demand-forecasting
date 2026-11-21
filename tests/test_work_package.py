@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from demand_forecasting.extract_volumes import parse_annual_page
+from demand_forecasting.gxx import parse_gxx
 from demand_forecasting.scope import profile_scope, scope_statistics
 
 
@@ -42,3 +43,26 @@ def test_scope_preserves_published_category_volumes_and_measured_residual():
     assert stats.loc[stats["series"].eq("value"), "slope_gwh_day_degree"].iloc[0] == pytest.approx(1)
     with pytest.raises(ValueError, match="Incomplete"):
         profile_scope(frame.assign(G1A=np.nan), volumes)
+
+
+@pytest.mark.parametrize("separator,decimal", [(",", "."), (";", ",")])
+def test_legacy_gxx_explicit_clock_and_decimal_formats(separator, decimal):
+    text = separator.join(["", "", "Code", "GXX_TST", "GXX_RER", "GXX_TOP"]) + "\n"
+    text += (
+        separator.join(
+            [
+                "1-1-2018 7:00",
+                "",
+                "",
+                "11.5".replace(".", decimal),
+                "8.5E-06".replace(".", decimal),
+                "0.00004".replace(".", decimal),
+            ]
+        )
+        + "\n"
+    )
+    frame = parse_gxx(text)
+    assert frame.index[0] == pd.Timestamp("2018-01-01 05:00Z")
+    np.testing.assert_allclose(frame.iloc[0], [11.5, 8.5e-6, 0.00004])
+    with pytest.raises(ValueError, match="unique"):
+        parse_gxx(text + text.splitlines()[1] + "\n")

@@ -24,7 +24,8 @@ the already installed system Python 3.12 `pypdf` was used for read-only inspecti
 | 0.6 | done | b7eb69f | README rewritten; original input table retained; 45 tests passed, heat baseline PASS, Ruff clean. |
 | 0.7 | done | 57ea0f8 | Docs indexed; 45 tests passed, heat baseline PASS, Ruff clean. |
 | 1.2 | done | 9078a89 | Result 3; all fields found; 46 tests passed; heat baseline PASS; Ruff clean. |
-| 1.3 | partly | this item commit | Result 4; split, means and slopes done; weekend effects unspecified; 47 tests passed, Ruff clean. |
+| 1.3 | partly | f050100 | Result 4; split, means and slopes done; weekend effects unspecified; 47 tests passed, baseline PASS, Ruff clean. |
+| 1.4 | done | this item commit | Result 5; all eight GXX years read; 49 tests passed; Ruff clean. |
 
 ## Engineering criteria
 
@@ -55,7 +56,10 @@ The approximate scope-slope references (52/10) differ; no parameter was changed.
 
 ## Main window decision
 
-Pending GXX parsing.
+All GXX profiles for 2016-2023 were read directly, including every expected
+hour and complete gas day. Main window: **2016-2023**. Also report 2020-2023.
+Legacy files use unpadded day/month fields; 2018-2019 use decimal commas.
+These documented layouts are parsed directly; no values were approximated.
 
 ## Unspecified, skipped
 

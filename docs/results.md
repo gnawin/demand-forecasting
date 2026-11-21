@@ -211,3 +211,22 @@ Setup: G1A and G2A shapes separately normalized over each complete calendar year
 | 2015-2021 | value | 497.705 | 60.4814 |
 | 2015-2021 | profile_part | 324.535 | 48.7087 |
 | 2015-2021 | rest | 173.17 | 11.7727 |
+
+## Result 5 — GXX availability and main window (1.4) (2026-11-21)
+
+Setup: direct comma/semicolon-delimited parameter parsing with decimal point/comma; day-month-year dates may have unpadded day/month. ISO dates are parsed with an explicit ISO format. Column 1 is hour ending in continuous CET: UTC hour beginning = column 1 minus two hours. All expected hourly rows are required, without interpolation. Window: 2016-2023. Validation: parser and calendar coverage, not model skill. All eight years are readable, so the main comparison window is 2016-2023; 2020-2023 is also reported.
+
+### gxx_availability
+
+[CSV](tables/result-5/gxx_availability.csv)
+
+| year | read | hours | source_file | complete_gas_days |
+| --- | --- | --- | --- | --- |
+| 2016 | True | 8784 | IC190-GXX-profiel-aardgas-2016-versie-C1.01.txt | 366 |
+| 2017 | True | 8760 | GXX-profiel-aardgas-2017-v1.0-ALV-NEDU-20161109-013.2b.zip::013.1.2b - GXX profiel aardgas 2017 v1.0 (ALV NEDU 20161109-013.2b).txt | 365 |
+| 2018 | True | 8760 | GXX-profiel-aardgas-2018-v1.00-ALV-NEDU-20170705-011.1.4b.zip::011.1.4b - GXX profiel aardgas 2018 v1.00 (ALV NEDU 20170705-011.1.4b).txt | 365 |
+| 2019 | True | 8760 | GXX-profiel-aardgas-2019-v1.0-ALV-NEDU-20180704.011.1.4b.zip::011.1.4b - IC230 bijlage B - GXX profiel aardgas 2019 v1.0 ALV NEDU 20180704.011.1.4b).txt | 365 |
+| 2020 | True | 8784 | Profielen-Aardgas-2020-versie-1.00-Platform-Verbruiksprofielen-NEDU-20190703-002.1.2.zip::GXX profiel aardgas 2020 versie 1.00.csv | 366 |
+| 2021 | True | 8760 | Profielen-aardgas-2021-versie-1.00-Platform-Verbruiksprofielen-NEDU-20200701-002.1.2.zip::GXX profiel aardgas 2021 versie 1.00.csv | 365 |
+| 2022 | True | 8760 | Profielen-aardgas-2022-versie-1.01-ALV-NEDU-20210929-102.1.2.zip::GXX profiel aardgas 2022 versie 1.01.csv | 365 |
+| 2023 | True | 8760 | Profielen-aardgas-2023-v1.00-vastgesteld.zip::GXX profiel aardgas 2023 versie 1.00.csv | 365 |
