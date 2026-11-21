@@ -26,6 +26,12 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 - Hourly output after the model comparison:
   `python -m demand_forecasting.hourly_output`. This writes daily LIN2 totals
   distributed by official intraday shares, not hourly validation results.
+- Complete numeric work package and byte-for-byte repeat check:
+  `python -m demand_forecasting.run_work_package --verify-repeat`.
+  Run the heat baseline first; the gate report reads its current summary.
+  `pypdf` is needed only to repeat the source extraction.
+  Paired SHA-256 hashes are retained in
+  [the reproducibility table](tables/result-13/reproducibility.csv).
 
 - macOS/Linux: `python3.13 -m venv .venv` and `source .venv/bin/activate`.
 - `--carrier all` runs every carrier defined in `config.yaml`.

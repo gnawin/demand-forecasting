@@ -7,6 +7,7 @@ from demand_forecasting.behaviour import response_design, yearly_response
 from demand_forecasting.extract_volumes import parse_annual_page
 from demand_forecasting.features import build_features
 from demand_forecasting.forward import forward_wins, forward_years
+from demand_forecasting.gates import gate_a_row, gate_b
 from demand_forecasting.gxx import parse_gxx
 from demand_forecasting.hourly_output import distribute_hourly
 from demand_forecasting.learned import (
@@ -255,3 +256,30 @@ def test_hourly_output_conserves_daily_energy_across_dst_and_rejects_missing_hou
     np.testing.assert_allclose(result / 240, shape / shape.sum())
     with pytest.raises(ValueError, match="incomplete"):
         distribute_hourly(daily, shape.iloc[:-1])
+
+
+def test_gate_a_uses_inclusive_one_point_tolerance_and_preserves_sign():
+    assert gate_a_row("test", 7.0, 8.0)["status"] == "PASS"
+    assert gate_a_row("test", 7.0, 8.00001)["status"] == "FAIL"
+    assert gate_a_row("test", -0.2, 0.2)["status"] == "FAIL"
+    assert gate_a_row("test", 0.0, 0.0)["status"] == "PASS"
+
+
+def test_gate_b_counts_unrounded_strict_wins_and_checks_one_point_gap():
+    rows = []
+    for year in range(2018, 2024):
+        for method, value in {
+            "R3": 0.1,
+            "R5_all": 0.09 if year != 2022 else 0.1,
+            "R5_1": 0.081,
+            "R5_3": 0.07,
+            "R4_all": 0.08,
+        }.items():
+            rows.append({"year": year, "method": method, "nrmse_all": value})
+    yearly, decision = gate_b(pd.DataFrame(rows))
+    assert decision.iloc[0]["gate_b"] == "B1"
+    assert decision.iloc[0]["lin2_all_wins"] == 5
+    assert bool(decision.iloc[0]["one_year_worse_by_more_than_1pp"])
+    assert yearly.loc[yearly["year"] == 2022, "R5_all"].iloc[0] == 10
+    rows[1]["nrmse_all"] = 0.1
+    assert gate_b(pd.DataFrame(rows))[1].iloc[0]["gate_b"] == "B2"

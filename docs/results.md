@@ -1147,3 +1147,110 @@ Setup: item 1.6's LIN2 leave-one-year-out DIS daily totals, multiplied by the in
 | 2023 | 365 | 8760 | 2023-01-01T05:00:00+00:00 | 2024-01-01T04:00:00+00:00 |
 | 2024 | 366 | 8784 | 2024-01-01T05:00:00+00:00 | 2025-01-01T04:00:00+00:00 |
 | 2025 | 365 | 8760 | 2025-01-01T05:00:00+00:00 | 2026-01-01T04:00:00+00:00 |
+
+## Result 13 — Result gates (9) (2026-11-21)
+
+Gate A: percentages and percentage-point differences; PASS requires absolute difference <= 1.0 and the same sign, using unrounded values. The two HYB year counts agree exactly. The reference does not identify the share-sensitivity window: all computed windows are shown explicitly, without selecting one to improve agreement; unavailable R3 2015-2023 counterparts are blank. Closest-year full-window comparisons have no counterpart because the tie-break is unspecified. The reference R4/R5 learner was undocumented; current R4/R5 use the frozen LIN2, with training restricted to other years within each reported window. No difference was used to alter models, windows, metrics or inputs.
+
+### gate_a
+
+[CSV](tables/result-13/gate_a.csv)
+
+| comparison | unit | reference | new | difference | status |
+| --- | --- | --- | --- | --- | --- |
+| 8.2 2020-2023 R1 nrmse_all | percent | 19 | 18.9878 | -0.0122109 | PASS |
+| 8.2 2020-2023 R1 peak_week | percent | 12.9 | 12.8764 | -0.0235683 | PASS |
+| 8.2 2020-2023 R1 cold_spell_2021 | percent | 15.5 | 15.5119 | 0.0119486 | PASS |
+| 8.2 2020-2023 R2 nrmse_all | percent | 15.9 | 15.8597 | -0.0403075 | PASS |
+| 8.2 2020-2023 R2 peak_week | percent | -13.4 | -13.3953 | 0.00471535 | PASS |
+| 8.2 2020-2023 R2 cold_spell_2021 | percent | -11.9 | -11.8732 | 0.0268431 | PASS |
+| 8.2 2020-2023 R3 nrmse_all | percent | 10.4 | 10.4495 | 0.0495224 | PASS |
+| 8.2 2020-2023 R3 peak_week | percent | 1.3 | 1.28122 | -0.0187817 | PASS |
+| 8.2 2020-2023 R3 cold_spell_2021 | percent | 3.3 | 3.27531 | -0.0246898 | PASS |
+| 8.2 2020-2023 R4 nrmse_all | percent | 7.1 | 7.84195 | 0.741954 | PASS |
+| 8.2 2020-2023 R4 peak_week | percent | -0.9 | -0.636685 | 0.263315 | PASS |
+| 8.2 2020-2023 R4 cold_spell_2021 | percent | -1.5 | 0.3042 | 1.8042 | FAIL |
+| 8.2 2020-2023 R5 nrmse_all | percent | 7.2 | 7.9682 | 0.7682 | PASS |
+| 8.2 2020-2023 R5 peak_week | percent | -1.7 | -0.969875 | 0.730125 | PASS |
+| 8.2 2020-2023 R5 cold_spell_2021 | percent | -3.9 | 2.36567 | 6.26567 | FAIL |
+| 8.2 2015-2023 R1 nrmse_all | percent | 18.1 | 18.1174 | 0.0174162 | PASS |
+| 8.2 2015-2023 R2 nrmse_all | percent | 15.1 | 15.0542 | -0.0457923 | PASS |
+| 8.2 2015-2023 R4 nrmse_all | percent | 6.4 | 6.35411 | -0.0458935 | PASS |
+| 8.2 2015-2023 R5 nrmse_all | percent | 5.8 | 5.81134 | 0.0113429 | PASS |
+| 8.2 share range [2016-2023] R3 nrmse_all min | percent | 9.6 | 8.53474 | -1.06526 | FAIL |
+| 8.2 share range [2016-2023] R3 nrmse_all max | percent | 13.1 | 12.7093 | -0.390748 | PASS |
+| 8.2 share range [2016-2023] R3 peak_week min | percent | -1.7 | -1.48065 | 0.219354 | PASS |
+| 8.2 share range [2016-2023] R3 peak_week max | percent | 5.9 | 6.33718 | 0.437175 | PASS |
+| 8.2 share range [2016-2023] R4 nrmse_all min | percent | 6 | 5.78869 | -0.211312 | PASS |
+| 8.2 share range [2016-2023] R4 nrmse_all max | percent | 7 | 6.37295 | -0.627048 | PASS |
+| 8.2 share range [2016-2023] R5 unchanged | percent | 0 | 0 | 0 | PASS |
+| 8.2 share range [2020-2023] R3 nrmse_all min | percent | 9.6 | 9.74398 | 0.143985 | PASS |
+| 8.2 share range [2020-2023] R3 nrmse_all max | percent | 13.1 | 13.9416 | 0.84155 | PASS |
+| 8.2 share range [2020-2023] R3 peak_week min | percent | -1.7 | -0.996012 | 0.703988 | PASS |
+| 8.2 share range [2020-2023] R3 peak_week max | percent | 5.9 | 6.94467 | 1.04467 | FAIL |
+| 8.2 share range [2020-2023] R4 nrmse_all min | percent | 6 | 7.59942 | 1.59942 | FAIL |
+| 8.2 share range [2020-2023] R4 nrmse_all max | percent | 7 | 7.93446 | 0.934457 | PASS |
+| 8.2 share range [2020-2023] R5 unchanged | percent | 0 | 0 | 0 | PASS |
+| 8.2 share range [2015-2023] R3 nrmse_all min | percent | 9.6 |  |  | SKIPPED |
+| 8.2 share range [2015-2023] R3 nrmse_all max | percent | 13.1 |  |  | SKIPPED |
+| 8.2 share range [2015-2023] R3 peak_week min | percent | -1.7 |  |  | SKIPPED |
+| 8.2 share range [2015-2023] R3 peak_week max | percent | 5.9 |  |  | SKIPPED |
+| 8.2 share range [2015-2023] R4 nrmse_all min | percent | 6 | 6.11746 | 0.117458 | PASS |
+| 8.2 share range [2015-2023] R4 nrmse_all max | percent | 7 | 7.05226 | 0.0522624 | PASS |
+| 8.2 share range [2015-2023] R5 unchanged | percent | 0 | 0 | 0 | PASS |
+| 8.3 LIN1 nrmse_all | percent | 7.6 | 7.57435 | -0.0256514 | PASS |
+| 8.3 LIN1 nrmse_heat | percent | 5.7 | 5.7021 | 0.0020999 | PASS |
+| 8.3 LIN1 nrmse_cold10 | percent | 4.9 | 4.87238 | -0.0276169 | PASS |
+| 8.3 LIN1 peak_week | percent | -4 | -4.00596 | -0.00596086 | PASS |
+| 8.3 LIN1 cold_spell_2018 | percent | -4.2 | -4.10578 | 0.0942203 | PASS |
+| 8.3 LIN1 cold_spell_2021 | percent | -5.7 | -5.73972 | -0.0397249 | PASS |
+| 8.3 TREE nrmse_all | percent | 6.4 | 6.39973 | -0.000272779 | PASS |
+| 8.3 TREE peak_week | percent | -2.6 | -2.78904 | -0.189037 | PASS |
+| 8.3 TREE cold_spell_2018 | percent | -7.2 | -7.62704 | -0.42704 | PASS |
+| 8.3 TREE cold_spell_2021 | percent | -9.4 | -8.94463 | 0.455373 | PASS |
+| 8.3 LIN2 nrmse_all | percent | 5.7 | 5.67622 | -0.0237828 | PASS |
+| 8.3 LIN2 nrmse_heat | percent | 4.7 | 4.65378 | -0.0462158 | PASS |
+| 8.3 LIN2 nrmse_cold10 | percent | 3.7 | 3.69835 | -0.00164912 | PASS |
+| 8.3 LIN2 peak_week | percent | -0.8 | -0.795904 | 0.00409595 | PASS |
+| 8.3 LIN2 cold_spell_2018 | percent | -1.2 | -1.0517 | 0.148299 | PASS |
+| 8.3 LIN2 cold_spell_2021 | percent | -2.6 | -2.53426 | 0.0657446 | PASS |
+| 8.3 HYB nrmse_all | percent | 5.6 | 5.6036 | 0.00360433 | PASS |
+| 8.3 HYB nrmse_heat | percent | 4.8 | 4.81517 | 0.0151675 | PASS |
+| 8.3 HYB nrmse_cold10 | percent | 4 | 4.05953 | 0.059534 | PASS |
+| 8.3 HYB peak_week | percent | -1.1 | -1.20798 | -0.107977 | PASS |
+| 8.3 HYB cold_spell_2018 | percent | -1.3 | -1.8154 | -0.515397 | PASS |
+| 8.3 HYB cold_spell_2021 | percent | -6.2 | -6.07339 | 0.126613 | PASS |
+| 8.3 HYB mean_gain | percent | 1.4 | 1.34994 | -0.0500648 | PASS |
+| 8.3 HYB bootstrap_lower | percent | -1.8 | -1.85315 | -0.053152 | PASS |
+| 8.3 HYB bootstrap_upper | percent | 4.8 | 4.94629 | 0.146286 | PASS |
+| 8.3 HYB positive_years | years (exact agreement) | 7 | 7 | 0 | PASS |
+| 8.3 HYB years | years (exact agreement) | 11 | 11 | 0 | PASS |
+| 8.3 LIN2 closest 1, full 2015-2025 (ties unspecified) | percent | 6.5 |  |  | SKIPPED |
+| 8.3 LIN2 closest 3, full 2015-2025 (ties unspecified) | percent | 5.7 |  |  | SKIPPED |
+| 8.3 existing NEDU peak_week_error_pct_mean | percent | 12.1 | 12.0758 | -0.0242396 | PASS |
+| 8.3 existing NEDU nrmse_pct_mean | percent | 19.1 | 19.0763 | -0.0237411 | PASS |
+| 8.3 existing B peak_week_error_pct_mean | percent | -3.1 | -3.05022 | 0.0497781 | PASS |
+| 8.3 existing B nrmse_pct_mean | percent | 8.8 | 8.82613 | 0.0261312 | PASS |
+| 8.3 existing C peak_week_error_pct_mean | percent | -1.4 | -1.35959 | 0.0404133 | PASS |
+| 8.3 existing C nrmse_pct_mean | percent | 7.7 | 7.65706 | -0.0429445 | PASS |
+
+### gate_b_by_year_pct
+
+[CSV](tables/result-13/gate_b_by_year_pct.csv)
+
+| year | R3 | R4_all | R5_1 | R5_3 | R5_all |
+| --- | --- | --- | --- | --- | --- |
+| 2018 | 7.92366 | 6.02487 | 5.43526 | 4.91137 | 4.91137 |
+| 2019 | 8.25211 | 4.90838 | 4.88753 | 4.25505 | 4.21316 |
+| 2020 | 9.46305 | 5.22235 | 5.23362 | 5.13758 | 5.07509 |
+| 2021 | 9.36033 | 5.97137 | 7.62757 | 6.456 | 5.85507 |
+| 2022 | 13.2133 | 11.3687 | 10.5191 | 11.2151 | 11.429 |
+| 2023 | 9.76145 | 6.15581 | 12.5448 | 7.92572 | 6.24564 |
+
+### gate_b
+
+[CSV](tables/result-13/gate_b.csv)
+
+| gate_b | lin2_all_wins | available_years | one_minus_three_year_mean_nrmse_pp | one_year_worse_by_more_than_1pp |
+| --- | --- | --- | --- | --- |
+| B1 | 6 | 6 | 1.05785 | True |

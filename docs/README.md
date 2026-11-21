@@ -11,5 +11,36 @@
 - [presentation/lowest30_pct_of_mean.csv](presentation/lowest30_pct_of_mean.csv): presentation low-demand-day table.
 - [presentation/monthly_error_pct.csv](presentation/monthly_error_pct.csv): presentation monthly-error table.
 
-New result CSVs are linked individually from their Result sections in
-[results.md](results.md).
+## Retained result tables
+
+- [tables/result-3/annual_volumes.csv](tables/result-3/annual_volumes.csv): extracted annual volumes and PDF provenance.
+- [tables/result-4/annual_scope.csv](tables/result-4/annual_scope.csv): official profile volume, DIS and annual share.
+- [tables/result-4/scope_statistics.csv](tables/result-4/scope_statistics.csv): descriptive daily means and heating-degree slopes.
+- [tables/result-5/gxx_availability.csv](tables/result-5/gxx_availability.csv): GXX file and gas-day coverage per year.
+- [tables/result-6/summary.csv](tables/result-6/summary.csv): R1-R5 mean metrics for the three comparison windows.
+- [tables/result-6/by_year.csv](tables/result-6/by_year.csv): R1-R5 per-year metrics.
+- [tables/result-7/summary.csv](tables/result-7/summary.csv): four learned models' mean metrics.
+- [tables/result-7/by_year.csv](tables/result-7/by_year.csv): learned-model per-year metrics.
+- [tables/result-7/hybrid_gain_by_year.csv](tables/result-7/hybrid_gain_by_year.csv): paired HYB relative gains over LIN2.
+- [tables/result-7/hybrid_gain_summary.csv](tables/result-7/hybrid_gain_summary.csv): HYB mean gain, win count and bootstrap interval.
+- [tables/result-7/closest_year_selection.csv](tables/result-7/closest_year_selection.csv): unique training subsets and explicit tie skips.
+- [tables/result-7/closest_year_by_year.csv](tables/result-7/closest_year_by_year.csv): scores for unambiguous closest-year folds.
+- [tables/result-7/closest_year_summary.csv](tables/result-7/closest_year_summary.csv): closest-year subset means, not full-window comparisons.
+- [tables/result-8/summary.csv](tables/result-8/summary.csv): fixed-share sensitivity mean metrics.
+- [tables/result-8/by_year.csv](tables/result-8/by_year.csv): fixed-share sensitivity per-year metrics.
+- [tables/result-9/summary.csv](tables/result-9/summary.csv): forward-only mean metrics.
+- [tables/result-9/by_year.csv](tables/result-9/by_year.csv): forward-only metrics and exact training years.
+- [tables/result-9/wins.csv](tables/result-9/wins.csv): forward variants' strict win counts against R3.
+- [tables/result-10/publisher_figures.csv](tables/result-10/publisher_figures.csv): publisher MCF, mismatch and corrected volume.
+- [tables/result-11/yearly_response.csv](tables/result-11/yearly_response.csv): descriptive OLS coefficients and weather-normalized totals.
+- [tables/result-11/weather_year_totals.csv](tables/result-11/weather_year_totals.csv): each coefficient vector applied to each weather year.
+- [tables/result-12/output_coverage.csv](tables/result-12/output_coverage.csv): hourly-file coverage, not hourly validation.
+- [tables/result-13/gate_a.csv](tables/result-13/gate_a.csv): reference agreement, differences and per-number gate decisions.
+- [tables/result-13/gate_b.csv](tables/result-13/gate_b.csv): forward-only gate decision and one-versus-three-year gap.
+- [tables/result-13/gate_b_by_year_pct.csv](tables/result-13/gate_b_by_year_pct.csv): supporting forward nRMSE percentages.
+- [tables/result-13/reproducibility.csv](tables/result-13/reproducibility.csv): paired SHA-256 hashes from two complete runs.
+
+## Output files
+
+- [outputs/hourly_heat_NL.csv](outputs/hourly_heat_NL.csv): reconstructed daily energy distributed with official intraday shares.
+- [outputs/hourly_heat_NL.md](outputs/hourly_heat_NL.md): the three required interpretation statements.

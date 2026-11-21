@@ -44,6 +44,12 @@ development tool: `python -m pip install ".[dev]"`.
 python -m demand_forecasting.run_loyo --config config.yaml --carrier heat
 ```
 
+For the frozen work package, see the individual commands in
+[details](docs/details.md), or run
+`python -m demand_forecasting.run_work_package --verify-repeat` after the
+baseline. Repeating PDF extraction requires the authorized dev-only tool
+`python -m pip install pypdf`.
+
 Existing additional carrier options are `gas_total` and the `electricity`
 test bench. Outputs go to `results/<carrier>/`: tables, figures, per-year
 predictions and `metrics.json`. Years below the configured minimum coverage
@@ -73,7 +79,9 @@ for output contracts and the synthetic demo.
 | C | Gradient boosting on weather and calendar |
 | A* | Supplied external profile; disabled unless configured |
 | A*b, A*b22, B+W | Backup external-profile fitting experiments; off by default |
-| LIN1, LIN2, TREE, HYB | Frozen new methods specified in the current work package; separate from the existing baseline |
+| LIN1, LIN2 | Frozen basic/enhanced weather-and-calendar RidgeCV models |
+| TREE | Frozen histogram gradient boosting on raw weather and calendar |
+| HYB | LIN2 backbone with a tree fitted to inner-year-out residuals |
 
 ## Data sources
 
@@ -87,6 +95,7 @@ for output contracts and the synthetic demo.
 
 ## Documentation
 
+- [Documentation index](docs/README.md)
 - [Details and contracts](docs/details.md)
 - [Results log](docs/results.md)
 - [Technical reference](docs/technical_reference.md)
