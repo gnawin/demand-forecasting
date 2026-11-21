@@ -160,3 +160,54 @@ Setup: direct text extraction from the local Jaarverslag PDFs; physical PDF page
 | 2021 | 9288 | 2960 | 0.98 | 12.1 | 12441 | Profielen-aardgas-2023-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2021.pdf | 1 |
 | 2022 | 6982 | 2251 | 0.872 | 19.4 | 10747 | Profielen-aardgas-2024-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2022.pdf | 1 |
 | 2023 | 6252 | 2029 | 0.891 | 16.9 | 9165 | Profielen-aardgas-2025-v1.00.zip::Jaarverslag profielen aardgas 2023.pdf | 1 |
+
+## Result 4 — Official-volume scope split (1.3) (2026-11-21)
+
+Setup: G1A and G2A shapes separately normalized over each complete calendar year's gas days, multiplied by the published category volumes (35.17 MJ/m3). Rest = measured DIS minus profile part. Window: annual shares 2015-2023; descriptive means and OLS slopes on h(temp_c), with intercept, 2015-2021, per year and pooled. Validation: descriptive split, no held-out skill claim. Weekend effects are skipped because the specification does not define their estimator or denominator (raw weekend/weekday contrast versus temperature-adjusted coefficient).
+
+### annual_scope
+
+[CSV](tables/result-4/annual_scope.csv)
+
+| year | profile_twh | dis_twh | share |
+| --- | --- | --- | --- |
+| 2015 | 116.774 | 183.307 | 0.637041 |
+| 2016 | 126.29 | 190.14 | 0.664193 |
+| 2017 | 122.177 | 186.253 | 0.655971 |
+| 2018 | 122.313 | 184.521 | 0.662871 |
+| 2019 | 115.817 | 177.629 | 0.652013 |
+| 2020 | 106.809 | 167.058 | 0.639354 |
+| 2021 | 119.656 | 183.723 | 0.651285 |
+| 2022 | 90.2013 | 141.818 | 0.636036 |
+| 2023 | 80.9008 | 136.075 | 0.594531 |
+
+### scope_statistics
+
+[CSV](tables/result-4/scope_statistics.csv)
+
+| period | series | mean_gwh_day | slope_gwh_day_degree |
+| --- | --- | --- | --- |
+| 2015 | value | 502.211 | 62.5892 |
+| 2015 | profile_part | 319.929 | 49.6435 |
+| 2015 | rest | 182.282 | 12.9456 |
+| 2016 | value | 519.508 | 59.7495 |
+| 2016 | profile_part | 345.054 | 48.2931 |
+| 2016 | rest | 174.455 | 11.4564 |
+| 2017 | value | 510.283 | 62.0712 |
+| 2017 | profile_part | 334.731 | 49.3858 |
+| 2017 | rest | 175.552 | 12.6854 |
+| 2018 | value | 505.536 | 62.7418 |
+| 2018 | profile_part | 335.105 | 50.3553 |
+| 2018 | rest | 170.431 | 12.3865 |
+| 2019 | value | 486.656 | 60.2326 |
+| 2019 | profile_part | 317.306 | 48.4128 |
+| 2019 | rest | 169.35 | 11.8199 |
+| 2020 | value | 456.443 | 58.6583 |
+| 2020 | profile_part | 291.829 | 47.63 |
+| 2020 | rest | 164.614 | 11.0283 |
+| 2021 | value | 503.351 | 57.2468 |
+| 2021 | profile_part | 327.825 | 47.0497 |
+| 2021 | rest | 175.526 | 10.1971 |
+| 2015-2021 | value | 497.705 | 60.4814 |
+| 2015-2021 | profile_part | 324.535 | 48.7087 |
+| 2015-2021 | rest | 173.17 | 11.7727 |

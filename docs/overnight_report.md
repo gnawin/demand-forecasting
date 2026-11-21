@@ -23,7 +23,8 @@ the already installed system Python 3.12 `pypdf` was used for read-only inspecti
 | 0.5 | done | 4f3c0ff | Ignore entries added; 45 tests passed, heat baseline PASS, Ruff clean. |
 | 0.6 | done | b7eb69f | README rewritten; original input table retained; 45 tests passed, heat baseline PASS, Ruff clean. |
 | 0.7 | done | 57ea0f8 | Docs indexed; 45 tests passed, heat baseline PASS, Ruff clean. |
-| 1.2 | done | this item commit | Result 3; all fields found; 46 tests passed; Ruff clean. pypdf 7.1.1 is dev-only. |
+| 1.2 | done | 9078a89 | Result 3; all fields found; 46 tests passed; heat baseline PASS; Ruff clean. |
+| 1.3 | partly | this item commit | Result 4; split, means and slopes done; weekend effects unspecified; 47 tests passed, Ruff clean. |
 
 ## Engineering criteria
 
@@ -47,6 +48,10 @@ Physical page 1 supplies every row: Jaarverslag 2017 for 2015-2017,
 2023 for 2023. Archive/member names are retained in the CSV. Repeated
 historical rows in later reports agree. Derived TWh, DIS and shares will
 be checked separately in item 1.3; rounded reference values are not substituted.
+Item 1.3 confirms all derived annual profile TWh, measured DIS TWh and shares
+round to the section 8.1 table. Pooled 2015-2021 profile/rest means are
+324.535/173.170 GWh/day; slopes are 48.709/11.773 GWh/day/degree.
+The approximate scope-slope references (52/10) differ; no parameter was changed.
 
 ## Main window decision
 
@@ -54,7 +59,10 @@ Pending GXX parsing.
 
 ## Unspecified, skipped
 
-None recorded yet.
+- 1.3 weekend effect: the spec does not define whether to use an unadjusted
+  weekend/weekday mean contrast or a weather-adjusted coefficient, nor its
+  percentage denominator. All-year and Jun-Aug weekend effects are skipped;
+  the specified daily levels and univariate temperature slopes are computed.
 
 ## Existing tests changed
 

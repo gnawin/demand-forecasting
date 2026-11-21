@@ -1,4 +1,9 @@
+import numpy as np
+import pandas as pd
+import pytest
+
 from demand_forecasting.extract_volumes import parse_annual_page
+from demand_forecasting.scope import profile_scope, scope_statistics
 
 
 def test_extract_published_rows_and_leave_unavailable_fields_missing():
@@ -14,3 +19,26 @@ def test_extract_published_rows_and_leave_unavailable_fields_missing():
     }
     assert "g1a_mln_m3" not in rows[2016]
     assert rows[2016]["mcf_year_mean"] == 0.995
+
+
+def test_scope_preserves_published_category_volumes_and_measured_residual():
+    frame = pd.DataFrame(
+        {
+            "year": [2015] * 4,
+            "value": [10.0, 11.0, 12.0, 13.0],
+            "G1A": [1.0, 2.0, 3.0, 4.0],
+            "G2A": [4.0, 3.0, 2.0, 1.0],
+            "temp_c": [15.5, 14.5, 13.5, 12.5],
+        }
+    )
+    volumes = pd.DataFrame({"year": [2015], "g1a_mln_m3": [1.0], "g2_mln_m3": [2.0]})
+    split, annual = profile_scope(frame, volumes)
+    expected = (frame["G1A"] / 10 + frame["G2A"] / 5) * 35.17 / 3.6
+    np.testing.assert_allclose(split["profile_part"], expected)
+    np.testing.assert_allclose(split["rest"] + split["profile_part"], frame["value"])
+    assert annual.iloc[0]["profile_twh"] == pytest.approx(3 * 35.17 / 3600)
+    assert annual.iloc[0]["share"] == pytest.approx(expected.sum() / 46)
+    stats = scope_statistics(split)
+    assert stats.loc[stats["series"].eq("value"), "slope_gwh_day_degree"].iloc[0] == pytest.approx(1)
+    with pytest.raises(ValueError, match="Incomplete"):
+        profile_scope(frame.assign(G1A=np.nan), volumes)
