@@ -4,7 +4,7 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 
 ## More run options
 
-- macOS/Linux: `python3.12 -m venv .venv` and `source .venv/bin/activate`.
+- macOS/Linux: `python3.13 -m venv .venv` and `source .venv/bin/activate`.
 - `--carrier all` runs every carrier defined in `config.yaml`.
 - `--methods A1` runs a single method for a quick smoke test.
 - Paths in the config are relative to the config file.

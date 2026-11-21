@@ -7,13 +7,13 @@ measured data (leave-one-year-out).
 
 ## What you need locally
 
-- **Python 3.12** (on Windows via the `py` launcher) and **Git**
+- **Python 3.13** (on Windows via the `py` launcher) and **Git**
 - **The input data files** — not in the repo; get them from the shared folder
 
 ## Setup (once)
 
 ```powershell
-py -3.12 -m venv .venv
+py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.lock
 python -m pip install -e . --no-deps

@@ -1,4 +1,4 @@
-# Exact versions verified with Python 3.12 (all tests passing).
+# Exact versions verified with Python 3.13 (all tests passing).
 # Regenerate: python -m pip freeze --exclude-editable > requirements.lock
 cloudpickle==3.1.2
 colorama==0.4.6
