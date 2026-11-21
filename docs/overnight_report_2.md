@@ -8,8 +8,8 @@ No existing method, default, parameter, Result section or table is changed.
 
 | Item | Status | Commit | Evidence |
 |---|---|---|---|
-| 5.1 | done | this item commit | Result 14; all 12 variants; 29 M5/LIN2 identity assertions; nine tables byte-identical on repeat. |
-| 5.2 | pending | pending | Training-set variants. |
+| 5.1 | done | e9b4464 | Result 14; all 12 variants; 29 M5/LIN2 identity assertions; nine tables byte-identical on repeat. |
+| 5.2 | done | this item commit | Result 15; both windows and both R4/R5 training variants; four repeated tables identical. |
 | 5.3 | pending | pending | Defined unadjusted weekend effects. |
 | 5.4 | superseded | no implementation | Superseded by forward-only training-length comparison; no tie-break implemented. |
 
@@ -30,6 +30,11 @@ existing results-log prefix.
 | M5 equals unchanged LIN2 | PASS: absolute tolerance 1e-9 in 11 LOYO and 18 forward folds |
 
 Final checks for the remaining items are pending.
+
+After 5.2: 68 tests passed; heat baseline PASS; Ruff check/format PASS.
+All 26 original Result CSVs and the original results-log prefix remain
+byte-identical. Copied within-window metric values equal their Result 6 source
+values exactly. All four Result 15 tables are byte-identical across repeat runs.
 
 ## 5.1 Ablation
 
@@ -123,7 +128,30 @@ Setup: exactly LIN0, M0-M5, then LIN2 without G1-G5, in that order; feature defi
 
 ## 5.2 Training-set variants
 
-Pending computation.
+Setup: existing Result 6 R3 and within_window R4/R5 rows are copied unchanged in value. New all_other_years R4 uses every other available year in 2015-2023; new all_other_years R5 uses every other available year in 2015-2025. Windows: 2016-2023, then 2020-2023. Validation: whole-year leave-one-year-out. The frozen LIN2, target normalization, official volume split, annual rescaling and metrics are unchanged. Every variant in each window uses the same evaluation days and measured annual totals. All errors are fractions. No preference between training variants is stated.
+
+### side_by_side
+
+| window | metric | R3 | R4_within_window | R4_all_other_years | R5_within_window | R5_all_other_years |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2016-2023 | nrmse_all | 0.0934878 | 0.0588533 | 0.0593439 | 0.0605985 | 0.0582014 |
+| 2016-2023 | nrmse_heat | 0.0731468 | 0.0495418 | 0.0500411 | 0.0504479 | 0.0483712 |
+| 2016-2023 | nrmse_cold10 | 0.0511336 | 0.0422288 | 0.0422917 | 0.0394294 | 0.0390646 |
+| 2016-2023 | peak_week | 0.0117402 | -0.0068491 | -0.00553809 | -0.0144615 | -0.0048663 |
+| 2016-2023 | cold_spell_2018 | 0.046609 | -0.0285086 | -0.0254014 | -0.0182192 | -0.010517 |
+| 2016-2023 | cold_spell_2021 | 0.0327531 | -0.02182 | -0.0153091 | -0.0426838 | -0.0253426 |
+| 2016-2023 | peak_week_mean_absolute | 0.0259166 | 0.017522 | 0.0155587 | 0.0161501 | 0.0109475 |
+| 2016-2023 | peak_week_min | -0.0331813 | -0.0294935 | -0.0252191 | -0.0360023 | -0.0270305 |
+| 2016-2023 | peak_week_max | 0.0470271 | 0.0278217 | 0.0281722 | 0.00675434 | 0.0133779 |
+| 2020-2023 | nrmse_all | 0.104495 | 0.0784195 | 0.0713493 | 0.079682 | 0.0701076 |
+| 2020-2023 | nrmse_heat | 0.0843903 | 0.06883 | 0.0614219 | 0.0687481 | 0.0595324 |
+| 2020-2023 | nrmse_cold10 | 0.0566141 | 0.0545435 | 0.0473251 | 0.0508162 | 0.0455129 |
+| 2020-2023 | peak_week | 0.0128122 | -0.00636685 | -0.00909275 | -0.00969875 | -0.0103352 |
+| 2020-2023 | cold_spell_2018 |  |  |  |  |  |
+| 2020-2023 | cold_spell_2021 | 0.0327531 | 0.003042 | -0.0153091 | 0.0236567 | -0.0253426 |
+| 2020-2023 | peak_week_mean_absolute | 0.0294028 | 0.0132096 | 0.0150479 | 0.0245586 | 0.0141574 |
+| 2020-2023 | peak_week_min | -0.0331813 | -0.0341306 | -0.0199597 | -0.0392285 | -0.0270305 |
+| 2020-2023 | peak_week_max | 0.0457336 | 0.00690318 | 0.0119104 | 0.0297197 | 0.00764434 |
 
 ## 5.3 Weekend effects
 
@@ -138,4 +166,4 @@ None yet.
 - `docs/results.md`: append new Result sections only; existing bytes are retained.
 - `docs/details.md`: append the separate package-2 run command.
 - `docs/README.md`: add links to the new specification, report and tables.
-- No existing source file or test file was changed for 5.1.
+- No source or test file that existed before package 2 was changed.

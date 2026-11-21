@@ -7,6 +7,7 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 - Add-only package 2 reports: `python -m demand_forecasting.work_package_2 --item 5.1 --verify-repeat`.
   This runs the frozen ladder and drop-one variants without changing the
   existing LIN1/LIN2 implementations or any earlier Result table.
+  Use `--item 5.2 --verify-repeat` for the two specified R4/R5 training-set variants.
 
 - Work item 1.2: install the authorized dev-only extractor with
   `python -m pip install pypdf`, then run

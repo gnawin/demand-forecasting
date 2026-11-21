@@ -42,7 +42,7 @@
 - [tables/result-13/gate_b_by_year_pct.csv](tables/result-13/gate_b_by_year_pct.csv): supporting forward nRMSE percentages.
 - [tables/result-13/reproducibility.csv](tables/result-13/reproducibility.csv): paired SHA-256 hashes from two complete runs.
 
-## Output files
+## Package 2 tables
 
 - [tables/result-14/ladder_loyo.csv](tables/result-14/ladder_loyo.csv): ordered ladder, feature counts and all LOYO metrics.
 - [tables/result-14/ladder_forward.csv](tables/result-14/ladder_forward.csv): ladder forward metrics per year and mean, with R3.
@@ -53,6 +53,12 @@
 - [tables/result-14/loyo_by_year.csv](tables/result-14/loyo_by_year.csv): ablation LOYO metrics and training membership per year.
 - [tables/result-14/forward_by_year.csv](tables/result-14/forward_by_year.csv): ablation forward metrics and training membership per year.
 - [tables/result-14/m5_identity.csv](tables/result-14/m5_identity.csv): M5 versus unchanged LIN2 prediction differences.
+- [tables/result-15/side_by_side.csv](tables/result-15/side_by_side.csv): R3 and both fixed R4/R5 training variants.
+- [tables/result-15/summary.csv](tables/result-15/summary.csv): all training-variant mean metrics.
+- [tables/result-15/by_year.csv](tables/result-15/by_year.csv): all training-variant per-year metrics.
+- [tables/result-15/training_years.csv](tables/result-15/training_years.csv): exact training membership by variant and held-out year.
+
+## Output files
 
 - [outputs/hourly_heat_NL.csv](outputs/hourly_heat_NL.csv): reconstructed daily energy distributed with official intraday shares.
 - [outputs/hourly_heat_NL.md](outputs/hourly_heat_NL.md): the three required interpretation statements.

@@ -15,6 +15,7 @@ from threadpoolctl import threadpool_limits
 from .forward import forward_years
 from .gates import replace_report_section
 from .learned import daily_lags, linear_features, linear_prediction, normalized_target
+from .reconstructions import comparison_frame, reconstruct
 from .rescale import to_annual_total
 from .scope import load_inputs
 from .work_metrics import score_year, summarize
@@ -230,18 +231,146 @@ def run_ablation(base: Path) -> None:
     update_report(base, "5.1 Ablation", setup, displayed)
 
 
+def training_variant_years(
+    available: list[int], heldout: int, window: list[int], method: str, variant: str
+) -> list[int]:
+    if method not in {"R4", "R5"} or variant not in {"within_window", "all_other_years"}:
+        raise ValueError("Only the specified R4/R5 training variants are supported.")
+    last = 2023 if method == "R4" else 2025
+    years = [year for year in sorted(available) if 2015 <= year <= last and year != heldout]
+    if variant == "within_window":
+        years = [year for year in years if year in window]
+    if not years:
+        raise ValueError("Training-set variant has no available training years.")
+    return years
+
+
+def training_variant_prediction(
+    frame: pd.DataFrame,
+    inputs: pd.DataFrame,
+    annual: float,
+    window: list[int],
+    method: str,
+    variant: str,
+) -> tuple[pd.Series, list[int]]:
+    year = int(inputs["year"].iloc[0])
+    selected = training_variant_years(list(frame["year"].unique()), year, window, method, variant)
+    predicted = reconstruct(frame.loc[frame["year"].isin(selected)], inputs, annual, [method])[method]
+    return predicted, selected
+
+
+def side_by_side(summary: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for window, group in summary.groupby("window", sort=False):
+        indexed = group.set_index(["method", "training"])
+        for metric in SUMMARY_METRICS:
+            row = {"window": window, "metric": metric, "R3": indexed.loc[("R3", "official"), metric]}
+            for method in ("R4", "R5"):
+                for variant in ("within_window", "all_other_years"):
+                    row[f"{method}_{variant}"] = indexed.loc[(method, variant), metric]
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def run_training_variants(base: Path) -> None:
+    scope, _, settings = comparison_frame(base)
+    daily, _, _ = load_inputs(base)
+    dis = daily_lags(daily).dropna(subset=["value"])
+    directory = base / "docs" / "tables" / "result-6"
+    existing_years = pd.read_csv(directory / "by_year.csv")
+    existing_summary = pd.read_csv(directory / "summary.csv")
+    year_tables, summary_tables, membership = [], [], []
+    for first in (2016, 2020):
+        window = list(range(first, 2024))
+        label = f"{first}-2023"
+        evaluation = scope.loc[scope["year"].isin(window)].dropna(subset=["GXX"])
+        threshold = float(evaluation["temp_c"].quantile(0.1))
+        for method in ("R3", "R4", "R5"):
+            training = "official" if method == "R3" else "within_window"
+            prior = existing_years.loc[(existing_years["window"] == label) & (existing_years["method"] == method)]
+            year_tables.append(prior.assign(training=training))
+            summary_tables.append(
+                existing_summary.loc[
+                    (existing_summary["window"] == label) & (existing_summary["method"] == method)
+                ].assign(training=training)
+            )
+            if method == "R3":
+                continue
+            rows = []
+            source = scope if method == "R4" else dis
+            for year in window:
+                test = evaluation.loc[evaluation["year"] == year]
+                if len(test) != int(prior.loc[prior["year"] == year, "days"].iloc[0]):
+                    raise ValueError("New and existing training variants have different evaluation support.")
+                prediction, selected = training_variant_prediction(
+                    source,
+                    test.drop(columns=["value", "rest"]),
+                    float(test["value"].sum()),
+                    window,
+                    method,
+                    "all_other_years",
+                )
+                rows.append(
+                    {
+                        "window": label,
+                        "method": method,
+                        "training": "all_other_years",
+                        **score_year(test, prediction, threshold, settings["cold_spells"]),
+                    }
+                )
+                for variant, selected_years in [
+                    (
+                        "within_window",
+                        training_variant_years(list(source["year"].unique()), year, window, method, "within_window"),
+                    ),
+                    ("all_other_years", selected),
+                ]:
+                    membership.append(
+                        {
+                            "window": label,
+                            "method": method,
+                            "training": variant,
+                            "year": year,
+                            "training_years": ",".join(map(str, selected_years)),
+                        }
+                    )
+            new_years = pd.DataFrame(rows)
+            year_tables.append(new_years)
+            summary_tables.append(summarize(new_years, ["window", "method", "training"]))
+    summary = pd.concat(summary_tables, ignore_index=True)
+    tables = {
+        "side_by_side": side_by_side(summary),
+        "summary": summary,
+        "by_year": pd.concat(year_tables, ignore_index=True),
+        "training_years": pd.DataFrame(membership),
+    }
+    setup = (
+        "Setup: existing Result 6 R3 and within_window R4/R5 rows are copied unchanged in value. "
+        "New all_other_years R4 uses every other available year in 2015-2023; "
+        "new all_other_years R5 uses every other available year in 2015-2025. "
+        "Windows: 2016-2023, then 2020-2023. Validation: whole-year leave-one-year-out. "
+        "The frozen LIN2, target normalization, official volume split, annual rescaling and metrics are unchanged. "
+        "Every variant in each window uses the same evaluation days and measured annual totals. "
+        "All errors are fractions. No preference between training variants is stated."
+    )
+    record_result(base, 15, "R4 and R5 training-set variants (5.2)", setup, tables)
+    displayed = pd.read_csv(base / "docs" / "tables" / "result-15" / "side_by_side.csv")
+    update_report(base, "5.2 Training-set variants", setup, {"side_by_side": displayed})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--item", choices=["5.1"], required=True)
+    parser.add_argument("--item", choices=["5.1", "5.2"], required=True)
     parser.add_argument("--verify-repeat", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     base = Path.cwd()
-    run_ablation(base)
+    runner, number = {"5.1": (run_ablation, 14), "5.2": (run_training_variants, 15)}[args.item]
+    runner(base)
     if args.verify_repeat:
-        folder = base / "docs" / "tables" / "result-14"
+        folder = base / "docs" / "tables" / f"result-{number}"
         first = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.glob("*.csv")}
-        run_ablation(base)
+        runner(base)
         second = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in folder.glob("*.csv")}
         if first != second:
             raise AssertionError(f"Non-identical repeated tables for {args.item}.")

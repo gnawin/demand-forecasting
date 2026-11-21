@@ -15,6 +15,9 @@ from demand_forecasting.work_package_2 import (
     forward_table,
     group_contributions,
     ladder_selection,
+    side_by_side,
+    training_variant_prediction,
+    training_variant_years,
 )
 
 
@@ -107,3 +110,61 @@ def test_contributions_and_forward_table_use_fixed_order_and_arithmetic_means():
     assert list(table["variant"]) == ["M0", "R3"]
     assert table.iloc[0]["nrmse_all_mean"] == 3.5
     assert table.iloc[0]["peak_week_mean"] == -3.5
+
+
+def test_training_variants_use_the_specified_pools_and_never_the_heldout_year(daily):
+    available = list(range(2015, 2026))
+    window = list(range(2020, 2024))
+    assert training_variant_years(available, 2022, window, "R4", "within_window") == [2020, 2021, 2023]
+    assert training_variant_years(available, 2022, window, "R4", "all_other_years") == list(range(2015, 2022)) + [2023]
+    assert training_variant_years(available, 2022, window, "R5", "all_other_years") == list(range(2015, 2022)) + [
+        2023,
+        2024,
+        2025,
+    ]
+    frame = daily.assign(profile_part=10.0, rest=daily["value"] - 10.0, NEDU=1.0, GXX=1.0)
+    test = frame.loc[frame["year"] == 2020]
+    for method in ("R4", "R5"):
+        for variant in ("within_window", "all_other_years"):
+            prediction, selected = training_variant_prediction(
+                frame,
+                test.drop(columns=["value", "rest"]),
+                test["value"].sum(),
+                [2019, 2020],
+                method,
+                variant,
+            )
+            changed = frame.copy()
+            changed.loc[test.index, "value"] = test["value"].to_numpy()[::-1]
+            changed["rest"] = changed["value"] - changed["profile_part"]
+            repeat, _ = training_variant_prediction(
+                changed,
+                test.drop(columns=["value", "rest"]),
+                test["value"].sum(),
+                [2019, 2020],
+                method,
+                variant,
+            )
+            assert 2020 not in selected
+            np.testing.assert_allclose(prediction, repeat, atol=1e-9, rtol=0)
+            assert prediction.sum() == pytest.approx(test["value"].sum())
+
+
+def test_training_comparison_keeps_both_variants_side_by_side():
+    rows = []
+    for i, (method, training) in enumerate(
+        [
+            ("R3", "official"),
+            ("R4", "within_window"),
+            ("R4", "all_other_years"),
+            ("R5", "within_window"),
+            ("R5", "all_other_years"),
+        ]
+    ):
+        rows.append(
+            {"window": "2020-2023", "method": method, "training": training, **dict.fromkeys(SUMMARY_METRICS, i)}
+        )
+    table = side_by_side(pd.DataFrame(rows))
+    assert list(table["metric"]) == SUMMARY_METRICS
+    assert table.iloc[0]["R4_within_window"] == 1 and table.iloc[0]["R4_all_other_years"] == 2
+    assert table.iloc[0]["R5_within_window"] == 3 and table.iloc[0]["R5_all_other_years"] == 4
