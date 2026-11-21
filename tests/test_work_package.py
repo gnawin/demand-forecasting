@@ -2,9 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from demand_forecasting.align import daily_grid
 from demand_forecasting.extract_volumes import parse_annual_page
+from demand_forecasting.features import build_features
 from demand_forecasting.gxx import parse_gxx
+from demand_forecasting.learned import daily_lags, linear_features, linear_prediction, normalized_target
+from demand_forecasting.reconstructions import compare_window, reconstruct
 from demand_forecasting.scope import profile_scope, scope_statistics
+from demand_forecasting.work_metrics import nrmse, score_year, summarize
 
 
 def test_extract_published_rows_and_leave_unavailable_fields_missing():
@@ -66,3 +71,76 @@ def test_legacy_gxx_explicit_clock_and_decimal_formats(separator, decimal):
     np.testing.assert_allclose(frame.iloc[0], [11.5, 8.5e-6, 0.00004])
     with pytest.raises(ValueError, match="unique"):
         parse_gxx(text + text.splitlines()[1] + "\n")
+
+
+def daily_fixture():
+    index = daily_grid(2018, "Europe/Amsterdam", 6).append(daily_grid(2019, "Europe/Amsterdam", 6))
+    day = np.arange(len(index))
+    temperature = 10 + 9 * np.sin(day * 2 * np.pi / 365.25)
+    frame = pd.DataFrame(
+        {
+            "year": index.tz_convert("Europe/Amsterdam").year,
+            "temp_c": temperature,
+            "tac": temperature - 2,
+            "wind_ms": 3 + np.cos(day / 5),
+            "ghi_wm2": 100 + 20 * np.sin(day / 8),
+            "value": 20 + 4 * np.maximum(0, 15.5 - temperature),
+            "G1A": 1.0,
+            "G2A": 1.0,
+            "NEDU": 1.0,
+            "GXX": 1.0,
+        },
+        index=index,
+    )
+    frame = daily_lags(build_features(frame, "daily", "Europe/Amsterdam"))
+    frame["profile_part"] = 10.0
+    frame["rest"] = frame["value"] - frame["profile_part"]
+    return frame
+
+
+def test_continuous_weather_lags_and_frozen_features():
+    frame = daily_fixture()
+    jan1 = frame.loc[frame["year"] == 2019].index[0]
+    previous = frame.loc[frame["year"] == 2018].iloc[-1]["temp_c"]
+    assert frame.loc[jan1, "T1"] == previous
+    assert frame.index[0].tz_convert("Europe/Amsterdam").day == 7
+    features = linear_features(frame)
+    heat = np.maximum(0, 15.5 - frame["temp_c"])
+    np.testing.assert_allclose(features["heat_squared"], heat**2)
+    np.testing.assert_allclose(features["ghi_heat"], heat * frame["ghi_wm2"])
+    assert "value" not in features and "rest" not in features
+    np.testing.assert_allclose(normalized_target(frame).groupby(frame["year"]).mean(), 1)
+
+
+def test_reconstructions_preserve_annual_total_and_do_not_leak_heldout_daily_demand():
+    frame = daily_fixture()
+    train, test = frame.loc[frame["year"] == 2018], frame.loc[frame["year"] == 2019]
+    methods = ["R1", "R2", "R3", "R4", "R5"]
+    pred = reconstruct(train, test.drop(columns=["value", "rest"]), test["value"].sum(), methods)
+    np.testing.assert_allclose(pred.sum(), test["value"].sum())
+    changed = frame.copy()
+    changed.loc[test.index, "value"] = test["value"].to_numpy()[::-1]
+    changed["rest"] = changed["value"] - changed["profile_part"]
+    _, original = compare_window(frame, [2018, 2019], methods, [])
+    _, perturbed = compare_window(changed, [2018, 2019], methods, [])
+    np.testing.assert_allclose(original.loc[test.index, methods], perturbed.loc[test.index, methods], rtol=0, atol=1e-9)
+    with pytest.raises(ValueError, match="disjoint"):
+        linear_prediction(train, train.drop(columns="value"))
+    with pytest.raises(ValueError, match="daily demand"):
+        reconstruct(train, test, test["value"].sum(), methods)
+
+
+def test_metrics_on_measured_peak_fixed_windows_and_yearwise_summary():
+    frame = daily_fixture().loc[lambda f: f["year"] == 2018]
+    prediction = frame["value"] * 1.1
+    spells = [{"start": "2018-02-24", "end": "2018-03-04"}]
+    score = score_year(frame, prediction, frame["temp_c"].quantile(0.1), spells)
+    assert score["peak_week"] == pytest.approx(0.1)
+    assert score["cold_spell_2018"] == pytest.approx(0.1)
+    assert np.isnan(score["cold_spell_2021"])
+    assert score["nrmse_all"] == pytest.approx(nrmse(frame["value"], prediction))
+    row2 = {**score, "year": 2019, "peak_week": -0.2}
+    result = summarize(pd.DataFrame([score, row2]).assign(method="test"), ["method"]).iloc[0]
+    assert result["peak_week"] == pytest.approx(-0.05)
+    assert result["peak_week_mean_absolute"] == pytest.approx(0.15)
+    assert result["peak_week_min"] == -0.2 and result["peak_week_max"] == pytest.approx(0.1)

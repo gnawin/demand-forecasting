@@ -25,7 +25,8 @@ the already installed system Python 3.12 `pypdf` was used for read-only inspecti
 | 0.7 | done | 57ea0f8 | Docs indexed; 45 tests passed, heat baseline PASS, Ruff clean. |
 | 1.2 | done | 9078a89 | Result 3; all fields found; 46 tests passed; heat baseline PASS; Ruff clean. |
 | 1.3 | partly | f050100 | Result 4; split, means and slopes done; weekend effects unspecified; 47 tests passed, baseline PASS, Ruff clean. |
-| 1.4 | done | this item commit | Result 5; all eight GXX years read; 49 tests passed; Ruff clean. |
+| 1.4 | done | 04c3003 | Result 5; all eight GXX years read; 49 tests passed; baseline PASS; Ruff clean. |
+| 1.5 | done | this item commit | Result 6; all three windows; 52 tests passed including held-out-demand permutation; Ruff clean. |
 
 ## Engineering criteria
 
@@ -77,4 +78,9 @@ safe lint fixes; no assertions are relaxed or deleted.
 
 ## Surprising results and leakage checks
 
-Pending computations.
+The reconstruction test permutes the held-out year's daily values, keeping its
+annual total fixed, recomputes its residual, and reruns the outer folds.
+R1-R5 held-out predictions are unchanged within absolute 1e-9. Feature matrices
+exclude demand and residuals; scaling and RidgeCV see only training years.
+The low learned errors are conditional annual-total reconstructions, not
+forecasts of annual levels. No parameters were changed after inspecting results.

@@ -8,6 +8,12 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
   `python -m pip install pypdf`, then run
   `python -m demand_forecasting.extract_volumes`. It reads local archives only;
   `pypdf` is not a runtime dependency or a lockfile entry.
+- Scope and official-profile checks: `python -m demand_forecasting.scope` and
+  `python -m demand_forecasting.gxx`.
+- Frozen R1-R5 comparisons: `python -m demand_forecasting.reconstructions`.
+  This separate runner leaves the existing `run_loyo` methods and summary
+  unchanged. Training years are the other years within each reported window.
+  Result tables use relative fractions; multiply by 100 for percentages.
 
 - macOS/Linux: `python3.13 -m venv .venv` and `source .venv/bin/activate`.
 - `--carrier all` runs every carrier defined in `config.yaml`.
