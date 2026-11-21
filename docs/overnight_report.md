@@ -31,7 +31,8 @@ the already installed system Python 3.12 `pypdf` was used for read-only inspecti
 | 1.7 | done | 3302a1d | Result 8; all six shares and applicable windows; 56 tests passed; R5 unchanged across shares; baseline PASS; Ruff clean. |
 | 3 | done | ac869ec | Result 9; all six forward years; training membership retained; 57 tests passed; baseline PASS; Ruff clean. |
 | 4.1 | done | 2eb085f | Result 10; publisher MCF, mismatch and corrected volumes; 57 tests passed; baseline PASS; Ruff clean. |
-| 4.2 | done | this item commit | Result 11; descriptive coefficients and 121 weather-year totals; 58 tests passed; Ruff clean. |
+| 4.2 | done | 1f4de67 | Result 11; descriptive coefficients and 121 weather-year totals; 58 tests passed; baseline PASS; Ruff clean. |
+| 4.3 | done | this item commit | Result 12; hourly CSV and exactly three statements; 60 tests passed including DST conservation; Ruff clean. |
 
 ## Engineering criteria
 

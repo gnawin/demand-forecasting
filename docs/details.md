@@ -21,6 +21,11 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 - Share sensitivity: `python -m demand_forecasting.share_sensitivity`.
 - Forward-only comparisons: `python -m demand_forecasting.forward`.
   Their per-year tables record the exact calendar years used for training.
+- Publisher figures: `python -m demand_forecasting.behaviour --item 4.1`.
+- Descriptive weather response: `python -m demand_forecasting.behaviour --item 4.2`.
+- Hourly output after the model comparison:
+  `python -m demand_forecasting.hourly_output`. This writes daily LIN2 totals
+  distributed by official intraday shares, not hourly validation results.
 
 - macOS/Linux: `python3.13 -m venv .venv` and `source .venv/bin/activate`.
 - `--carrier all` runs every carrier defined in `config.yaml`.

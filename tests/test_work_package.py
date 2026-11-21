@@ -8,6 +8,7 @@ from demand_forecasting.extract_volumes import parse_annual_page
 from demand_forecasting.features import build_features
 from demand_forecasting.forward import forward_wins, forward_years
 from demand_forecasting.gxx import parse_gxx
+from demand_forecasting.hourly_output import distribute_hourly
 from demand_forecasting.learned import (
     daily_lags,
     linear_features,
@@ -240,3 +241,17 @@ def test_yearly_response_recovers_coefficients_and_averages_weather_year_totals(
     expected = frame.groupby("year")["value"].sum().mean()
     np.testing.assert_allclose(response["weather_normalized_annual_gwh"], expected)
     np.testing.assert_allclose(totals.groupby("coefficient_year")["predicted_annual_gwh"].mean(), expected)
+
+
+@pytest.mark.parametrize("start,hours", [("2021-03-27 06:00", 23), ("2021-10-30 06:00", 25)])
+def test_hourly_output_conserves_daily_energy_across_dst_and_rejects_missing_hours(start, hours):
+    local = pd.Timestamp(start, tz="Europe/Amsterdam")
+    index = pd.date_range(local.tz_convert("UTC"), periods=hours, freq="h")
+    daily = pd.Series([240.0], index=pd.DatetimeIndex([local.tz_convert("UTC")]))
+    shape = pd.Series(np.arange(1, hours + 1, dtype=float), index=index)
+    result = distribute_hourly(daily, shape)
+    assert len(result) == hours
+    assert result.sum() == pytest.approx(240)
+    np.testing.assert_allclose(result / 240, shape / shape.sum())
+    with pytest.raises(ValueError, match="incomplete"):
+        distribute_hourly(daily, shape.iloc[:-1])

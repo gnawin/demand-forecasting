@@ -1125,3 +1125,25 @@ Setup: each year's OLS value ~ 1 + h(temp_c) + h(T7) + weekend, with h(c)=max(0,
 | 2025 | 2023 | 130111 |
 | 2025 | 2024 | 127643 |
 | 2025 | 2025 | 134618 |
+
+## Result 12 — Hourly curve as an output (4.3) (2026-11-21)
+
+Setup: item 1.6's LIN2 leave-one-year-out DIS daily totals, multiplied by the intraday shares of the official 0.75 G1A + 0.25 G2A hourly shape within each local 06:00-06:00 gas day. Window: 2015-2025 on the validated daily support; first six 2015 days have no full weather lags and are omitted. Spring/autumn DST gas days contain 23/25 hours. The table is file coverage only, not hourly validation. No hourly errors or peak comparisons are computed. Files: [hourly CSV](outputs/hourly_heat_NL.csv), [three required statements](outputs/hourly_heat_NL.md).
+
+### output_coverage
+
+[CSV](tables/result-12/output_coverage.csv)
+
+| year | daily_totals_supplied | output_hours | first_timestamp_utc | last_timestamp_utc |
+| --- | --- | --- | --- | --- |
+| 2015 | 359 | 8616 | 2015-01-07T05:00:00+00:00 | 2016-01-01T04:00:00+00:00 |
+| 2016 | 366 | 8784 | 2016-01-01T05:00:00+00:00 | 2017-01-01T04:00:00+00:00 |
+| 2017 | 365 | 8760 | 2017-01-01T05:00:00+00:00 | 2018-01-01T04:00:00+00:00 |
+| 2018 | 365 | 8760 | 2018-01-01T05:00:00+00:00 | 2019-01-01T04:00:00+00:00 |
+| 2019 | 365 | 8760 | 2019-01-01T05:00:00+00:00 | 2020-01-01T04:00:00+00:00 |
+| 2020 | 366 | 8784 | 2020-01-01T05:00:00+00:00 | 2021-01-01T04:00:00+00:00 |
+| 2021 | 365 | 8760 | 2021-01-01T05:00:00+00:00 | 2022-01-01T04:00:00+00:00 |
+| 2022 | 365 | 8760 | 2022-01-01T05:00:00+00:00 | 2023-01-01T04:00:00+00:00 |
+| 2023 | 365 | 8760 | 2023-01-01T05:00:00+00:00 | 2024-01-01T04:00:00+00:00 |
+| 2024 | 366 | 8784 | 2024-01-01T05:00:00+00:00 | 2025-01-01T04:00:00+00:00 |
+| 2025 | 365 | 8760 | 2025-01-01T05:00:00+00:00 | 2026-01-01T04:00:00+00:00 |
