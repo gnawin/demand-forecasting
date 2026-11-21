@@ -57,6 +57,8 @@
 - [tables/result-15/summary.csv](tables/result-15/summary.csv): all training-variant mean metrics.
 - [tables/result-15/by_year.csv](tables/result-15/by_year.csv): all training-variant per-year metrics.
 - [tables/result-15/training_years.csv](tables/result-15/training_years.csv): exact training membership by variant and held-out year.
+- [tables/result-16/weekend_effects.csv](tables/result-16/weekend_effects.csv): defined pooled weekend effects and the supplied references.
+- [tables/result-16/verification.csv](tables/result-16/verification.csv): original-table preservation and repeated new-table SHA-256 hashes.
 
 ## Output files
 

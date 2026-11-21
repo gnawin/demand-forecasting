@@ -18,6 +18,8 @@ from demand_forecasting.work_package_2 import (
     side_by_side,
     training_variant_prediction,
     training_variant_years,
+    weekend_effect,
+    weekend_table,
 )
 
 
@@ -168,3 +170,27 @@ def test_training_comparison_keeps_both_variants_side_by_side():
     assert list(table["metric"]) == SUMMARY_METRICS
     assert table.iloc[0]["R4_within_window"] == 1 and table.iloc[0]["R4_all_other_years"] == 2
     assert table.iloc[0]["R5_within_window"] == 3 and table.iloc[0]["R5_all_other_years"] == 4
+
+
+def test_weekend_effect_uses_pooled_unadjusted_day_means_and_june_august_filter():
+    january = pd.date_range("2021-01-04 06:00", periods=7, tz="Europe/Amsterdam")
+    june = pd.date_range("2021-06-07 06:00", periods=7, tz="Europe/Amsterdam")
+    index = january.append(june).tz_convert("UTC")
+    frame = pd.DataFrame(
+        {
+            "year": 2021,
+            "month": [1] * 7 + [6] * 7,
+            "profile_part": [100.0] * 5 + [50.0] * 2 + [100.0] * 5 + [80.0] * 2,
+            "rest": [200.0] * 5 + [80.0] * 2 + [200.0] * 5 + [60.0] * 2,
+        },
+        index=index,
+    )
+    result = weekend_table(frame).set_index(["series", "period"])
+    assert result.loc[("profile_part", "all_days"), "weekend_effect"] == pytest.approx(-0.35)
+    assert result.loc[("profile_part", "June-August"), "weekend_effect"] == pytest.approx(-0.2)
+    assert result.loc[("rest", "all_days"), "weekend_effect"] == pytest.approx(-0.65)
+    assert result.loc[("rest", "June-August"), "weekend_effect"] == pytest.approx(-0.7)
+    assert pd.isna(result.loc[("profile_part", "June-August"), "reference"])
+    assert result.loc[("rest", "all_days"), "difference_pp"] == pytest.approx(-48)
+    with pytest.raises(ValueError, match="both day types"):
+        weekend_effect(frame["rest"].iloc[:5])

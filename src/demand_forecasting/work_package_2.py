@@ -17,7 +17,7 @@ from .gates import replace_report_section
 from .learned import daily_lags, linear_features, linear_prediction, normalized_target
 from .reconstructions import comparison_frame, reconstruct
 from .rescale import to_annual_total
-from .scope import load_inputs
+from .scope import load_inputs, profile_scope
 from .work_metrics import score_year, summarize
 from .work_outputs import markdown_table, record_result
 
@@ -358,14 +358,77 @@ def run_training_variants(base: Path) -> None:
     update_report(base, "5.2 Training-set variants", setup, {"side_by_side": displayed})
 
 
+def weekend_effect(values: pd.Series) -> dict[str, float | int]:
+    if values.empty or not np.isfinite(values).all():
+        raise ValueError("Weekend effects require finite daily values.")
+    weekend = values.index.tz_convert("Europe/Amsterdam").day_of_week >= 5
+    weekdays = values.loc[~weekend]
+    weekends = values.loc[weekend]
+    if weekdays.empty or weekends.empty or weekdays.mean() == 0:
+        raise ValueError("Weekend effects need both day types and a nonzero weekday mean.")
+    return {
+        "weekend_days": len(weekends),
+        "weekday_days": len(weekdays),
+        "weekend_mean_gwh_day": float(weekends.mean()),
+        "weekday_mean_gwh_day": float(weekdays.mean()),
+        "weekend_effect": float(weekends.mean() / weekdays.mean() - 1),
+    }
+
+
+def weekend_table(scope: pd.DataFrame) -> pd.DataFrame:
+    data = scope.loc[scope["year"].between(2015, 2021)]
+    references = {("profile_part", "all_days"): -0.04, ("rest", "all_days"): -0.17, ("rest", "June-August"): -0.27}
+    rows = []
+    for series in ("profile_part", "rest"):
+        for period in ("all_days", "June-August"):
+            selected = data if period == "all_days" else data.loc[data["month"].isin([6, 7, 8])]
+            effect = weekend_effect(selected[series])
+            reference = references.get((series, period), np.nan)
+            rows.append(
+                {
+                    "series": series,
+                    "period": period,
+                    **effect,
+                    "reference": reference,
+                    "difference_pp": 100 * (effect["weekend_effect"] - reference),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def run_weekend(base: Path) -> None:
+    daily, _, _ = load_inputs(base)
+    volumes = pd.read_csv(base / "data" / "reference" / "nedu_annual_volumes.csv")
+    scope, _ = profile_scope(daily, volumes)
+    table = weekend_table(scope)
+    setup = (
+        "Supplement to the [existing scope Result 4](tables/result-4/scope_statistics.csv); "
+        "its Result section and tables are not edited. "
+        "Setup: unchanged official-volume profile_part and rest, pooled over 2015-2021, "
+        "using all gas days and separately June-August. "
+        "Weekend effect = mean(Saturday/Sunday) / mean(Monday-Friday) - 1, without weather adjustment. "
+        "Validation: descriptive statistic, not a model-skill estimate. "
+        "Effects and references are fractions; differences are percentage points. "
+        "The three unreviewed references are displayed only for comparison; "
+        "no June-August profile_part reference is supplied, so that reference cell is blank."
+    )
+    record_result(base, 16, "Scope supplement: weekend effects (5.3)", setup, {"weekend_effects": table})
+    saved = pd.read_csv(base / "docs" / "tables" / "result-16" / "weekend_effects.csv")
+    update_report(base, "5.3 Weekend effects", setup, {"weekend_effects": saved})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--item", choices=["5.1", "5.2"], required=True)
+    parser.add_argument("--item", choices=["5.1", "5.2", "5.3"], required=True)
     parser.add_argument("--verify-repeat", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
     base = Path.cwd()
-    runner, number = {"5.1": (run_ablation, 14), "5.2": (run_training_variants, 15)}[args.item]
+    runner, number = {
+        "5.1": (run_ablation, 14),
+        "5.2": (run_training_variants, 15),
+        "5.3": (run_weekend, 16),
+    }[args.item]
     runner(base)
     if args.verify_repeat:
         folder = base / "docs" / "tables" / f"result-{number}"

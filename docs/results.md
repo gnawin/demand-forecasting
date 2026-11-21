@@ -1922,3 +1922,18 @@ Setup: existing Result 6 R3 and within_window R4/R5 rows are copied unchanged in
 | 2020-2023 | R5 | all_other_years | 2022 | 2015,2016,2017,2018,2019,2020,2021,2023,2024,2025 |
 | 2020-2023 | R5 | within_window | 2023 | 2020,2021,2022 |
 | 2020-2023 | R5 | all_other_years | 2023 | 2015,2016,2017,2018,2019,2020,2021,2022,2024,2025 |
+
+## Result 16 — Scope supplement: weekend effects (5.3) (2026-11-21)
+
+Supplement to the [existing scope Result 4](tables/result-4/scope_statistics.csv); its Result section and tables are not edited. Setup: unchanged official-volume profile_part and rest, pooled over 2015-2021, using all gas days and separately June-August. Weekend effect = mean(Saturday/Sunday) / mean(Monday-Friday) - 1, without weather adjustment. Validation: descriptive statistic, not a model-skill estimate. Effects and references are fractions; differences are percentage points. The three unreviewed references are displayed only for comparison; no June-August profile_part reference is supplied, so that reference cell is blank.
+
+### weekend_effects
+
+[CSV](tables/result-16/weekend_effects.csv)
+
+| series | period | weekend_days | weekday_days | weekend_mean_gwh_day | weekday_mean_gwh_day | weekend_effect | reference | difference_pp |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| profile_part | all_days | 730 | 1827 | 315.658 | 328.082 | -0.0378673 | -0.04 | 0.213274 |
+| profile_part | June-August | 183 | 461 | 71.7785 | 75.1041 | -0.0442805 |  |  |
+| rest | all_days | 730 | 1827 | 151.533 | 181.815 | -0.166557 | -0.17 | 0.344266 |
+| rest | June-August | 183 | 461 | 82.7052 | 112.607 | -0.265541 | -0.27 | 0.445888 |

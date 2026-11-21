@@ -9,8 +9,8 @@ No existing method, default, parameter, Result section or table is changed.
 | Item | Status | Commit | Evidence |
 |---|---|---|---|
 | 5.1 | done | e9b4464 | Result 14; all 12 variants; 29 M5/LIN2 identity assertions; nine tables byte-identical on repeat. |
-| 5.2 | done | this item commit | Result 15; both windows and both R4/R5 training variants; four repeated tables identical. |
-| 5.3 | pending | pending | Defined unadjusted weekend effects. |
+| 5.2 | done | c419615 | Result 15; both windows and both R4/R5 training variants; four repeated tables identical. |
+| 5.3 | done | this item commit | Result 16; all four defined weekend effects; 69 tests passed; old tables and sections preserved. |
 | 5.4 | superseded | no implementation | Superseded by forward-only training-length comparison; no tie-break implemented. |
 
 ## Engineering criteria
@@ -29,12 +29,28 @@ existing results-log prefix.
 | Repeat run | PASS: all nine Result 14 tables byte-identical |
 | M5 equals unchanged LIN2 | PASS: absolute tolerance 1e-9 in 11 LOYO and 18 forward folds |
 
-Final checks for the remaining items are pending.
-
 After 5.2: 68 tests passed; heat baseline PASS; Ruff check/format PASS.
 All 26 original Result CSVs and the original results-log prefix remain
 byte-identical. Copied within-window metric values equal their Result 6 source
 values exactly. All four Result 15 tables are byte-identical across repeat runs.
+
+Final engineering criteria:
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| Tests pass and count is not reduced | PASS | 69 passed; starting count 62, original main count 45 |
+| Heat pipeline and baseline summary | PASS | Ran after each item; absolute tolerance 1e-9, zero relative tolerance |
+| Ruff check and format check | PASS | 42 Python files |
+| New Result sections and CSV tables | PASS | Results 14, 15 and 16; all requested variants and metrics |
+| New computations tested | PASS | Feature-group membership, training-only fits, prediction invariance to held-out demand, M5/LIN2 identity, candidate rule, group differences, training pools, table layout and pooled weekend arithmetic |
+| Complete repeat run identical | PASS | 5.1, 5.2, 5.3 executed in order twice; all 14 new Result tables byte-identical |
+| Every pre-package Result table preserved | PASS | All 26 existing Result CSVs byte-identical |
+| Every pre-package Result section preserved | PASS | Exact original results-log byte prefix retained |
+| Existing defaults, methods and parameters unchanged | PASS | No pre-package source, test, config or dependency file modified |
+| Reserved directory untouched | PASS | No file created or edited under `src/demand_forecasting/hand/` |
+
+[Table preservation and repeat hashes](tables/result-16/verification.csv).
+No result gate was applied. No model or default was selected for subsequent use.
 
 ## 5.1 Ablation
 
@@ -155,11 +171,24 @@ Setup: existing Result 6 R3 and within_window R4/R5 rows are copied unchanged in
 
 ## 5.3 Weekend effects
 
-Pending computation.
+Supplement to the [existing scope Result 4](tables/result-4/scope_statistics.csv); its Result section and tables are not edited. Setup: unchanged official-volume profile_part and rest, pooled over 2015-2021, using all gas days and separately June-August. Weekend effect = mean(Saturday/Sunday) / mean(Monday-Friday) - 1, without weather adjustment. Validation: descriptive statistic, not a model-skill estimate. Effects and references are fractions; differences are percentage points. The three unreviewed references are displayed only for comparison; no June-August profile_part reference is supplied, so that reference cell is blank.
+
+### weekend_effects
+
+| series | period | weekend_days | weekday_days | weekend_mean_gwh_day | weekday_mean_gwh_day | weekend_effect | reference | difference_pp |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| profile_part | all_days | 730 | 1827 | 315.658 | 328.082 | -0.0378673 | -0.04 | 0.213274 |
+| profile_part | June-August | 183 | 461 | 71.7785 | 75.1041 | -0.0442805 |  |  |
+| rest | all_days | 730 | 1827 | 151.533 | 181.815 | -0.166557 | -0.17 | 0.344266 |
+| rest | June-August | 183 | 461 | 82.7052 | 112.607 | -0.265541 | -0.27 | 0.445888 |
 
 ## Unspecified, skipped
 
-None yet.
+No computation skipped. The June-August profile_part reference is unspecified;
+that reference cell is left blank, while its weekend effect is computed.
+Item 5.3 is appended as a new scope-supplement Result, rather than editing
+Result 4, to preserve every existing Result section and table as required.
+Item 5.4 is superseded, not implemented.
 
 ## Existing files changed
 
@@ -167,3 +196,6 @@ None yet.
 - `docs/details.md`: append the separate package-2 run command.
 - `docs/README.md`: add links to the new specification, report and tables.
 - No source or test file that existed before package 2 was changed.
+
+New files are the package-2 runner, its tests, this report and the Result 14-16
+CSV tables. Items 5.1-5.3 only add reports; 5.4 is recorded as superseded.
