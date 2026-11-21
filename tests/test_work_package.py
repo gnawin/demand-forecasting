@@ -5,6 +5,7 @@ import pytest
 from demand_forecasting.align import daily_grid
 from demand_forecasting.extract_volumes import parse_annual_page
 from demand_forecasting.features import build_features
+from demand_forecasting.forward import forward_wins, forward_years
 from demand_forecasting.gxx import parse_gxx
 from demand_forecasting.learned import (
     daily_lags,
@@ -212,3 +213,17 @@ def test_share_sensitivity_preserves_shape_and_leaves_r5_unchanged():
     _, original = compare_window(frame, [2018, 2019], ["R5"], [])
     _, altered = compare_window(scaled, [2018, 2019], ["R5"], [])
     np.testing.assert_array_equal(original["R5"], altered["R5"])
+
+
+def test_forward_splits_exclude_present_and_future_years_and_count_strict_wins():
+    years = list(range(2015, 2026))
+    assert forward_years(years, 2018) == [2015, 2016, 2017]
+    assert forward_years(years, 2023, 3) == [2020, 2021, 2022]
+    assert forward_years(years, 2023, 1) == [2022]
+    with pytest.raises(ValueError, match="Missing"):
+        forward_years([2020, 2022], 2023, 3)
+    scores = pd.DataFrame(
+        {"year": [2021, 2022] * 2, "method": ["R3"] * 2 + ["R5_all"] * 2, "nrmse_all": [0.1, 0.1, 0.09, 0.1]}
+    )
+    wins = forward_wins(scores).iloc[0]
+    assert wins["years_better_than_R3"] == 1 and wins["years"] == 2

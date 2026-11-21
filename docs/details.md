@@ -18,6 +18,9 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
   The HYB residual learner receives inner-LOYO LIN2 predictions, never
   in-sample backbone predictions. Closest-year ties are explicitly skipped
   because the current specification supplies no tie-break.
+- Share sensitivity: `python -m demand_forecasting.share_sensitivity`.
+- Forward-only comparisons: `python -m demand_forecasting.forward`.
+  Their per-year tables record the exact calendar years used for training.
 
 - macOS/Linux: `python3.13 -m venv .venv` and `source .venv/bin/activate`.
 - `--carrier all` runs every carrier defined in `config.yaml`.
