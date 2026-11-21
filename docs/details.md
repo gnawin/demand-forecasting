@@ -4,6 +4,11 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 
 ## More run options
 
+- Work item 1.2: install the authorized dev-only extractor with
+  `python -m pip install pypdf`, then run
+  `python -m demand_forecasting.extract_volumes`. It reads local archives only;
+  `pypdf` is not a runtime dependency or a lockfile entry.
+
 - macOS/Linux: `python3.13 -m venv .venv` and `source .venv/bin/activate`.
 - `--carrier all` runs every carrier defined in `config.yaml`.
 - `--methods A1` runs a single method for a quick smoke test.

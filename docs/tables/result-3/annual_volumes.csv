@@ -1,0 +1,10 @@
+year,g1a_mln_m3,g2_mln_m3,mcf_year_mean,mismatch_pct,weather_corrected_volume_mln_m3,source_file,source_page
+2015,8856,3097,0.98299999999999998,17.199999999999999,12783,Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf,1
+2016,9686,3241,0.995,11.800000000000001,13186,Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf,1
+2017,9322,3184,1.0049999999999999,11.699999999999999,13231,Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf,1
+2018,9368,3152,0.995,11.699999999999999,13128,Profielen-Aardgas-2020-versie-1.00-Platform-Verbruiksprofielen-NEDU-20190703-002.1.2.zip::Jaarverslag profielen aardgas 2018.pdf,1
+2019,8832,3023,1.006,12.1,13132,Profielen-aardgas-2021-versie-1.00-Platform-Verbruiksprofielen-NEDU-20200701-002.1.2.zip::Jaarverslag profielen aardgas 2019.pdf,1
+2020,8185,2748,0.98099999999999998,13.199999999999999,12627,Profielen-aardgas-2023-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2021.pdf,1
+2021,9288,2960,0.97999999999999998,12.1,12441,Profielen-aardgas-2023-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2021.pdf,1
+2022,6982,2251,0.872,19.399999999999999,10747,Profielen-aardgas-2024-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2022.pdf,1
+2023,6252,2029,0.89100000000000001,16.899999999999999,9165,Profielen-aardgas-2025-v1.00.zip::Jaarverslag profielen aardgas 2023.pdf,1

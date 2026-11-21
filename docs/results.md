@@ -140,3 +140,23 @@ Enable them by adding `A*b`, `A*b22`, `B+W` to `methods:` in `config.yaml` (`cri
 **Possible ways forward without fitting on `DIS`** (ideas, not done)
 - Fix the non-residential share from a published source (e.g. CBS household vs. other small-user gas) *before* looking at results, instead of learning it.
 - Compare WPG only against a measured residential-only series, if one becomes available.
+
+## Result 3 — Published annual volumes (1.2) (2026-11-21)
+
+Setup: direct text extraction from the local Jaarverslag PDFs; physical PDF page numbers. Window: 2015-2023. Validation: source transcription, not model validation. Weather-corrected volume is the sum of the two published corrected-allocation columns. Energy conversion for subsequent work: TWh = million m3 * 35.17 / 3600. Repeated annual-report rows agree; the first available report is cited. All G1A/G2 values match spec 8.1; no missing fields.
+
+### annual_volumes
+
+[CSV](tables/result-3/annual_volumes.csv)
+
+| year | g1a_mln_m3 | g2_mln_m3 | mcf_year_mean | mismatch_pct | weather_corrected_volume_mln_m3 | source_file | source_page |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2015 | 8856 | 3097 | 0.983 | 17.2 | 12783 | Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf | 1 |
+| 2016 | 9686 | 3241 | 0.995 | 11.8 | 13186 | Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf | 1 |
+| 2017 | 9322 | 3184 | 1.005 | 11.7 | 13231 | Profielen-Aardgas-2019-versie-1.00-ALV-NEDU-20180704-011.1.2.zip::Jaarverslag Aardgas 2017.pdf | 1 |
+| 2018 | 9368 | 3152 | 0.995 | 11.7 | 13128 | Profielen-Aardgas-2020-versie-1.00-Platform-Verbruiksprofielen-NEDU-20190703-002.1.2.zip::Jaarverslag profielen aardgas 2018.pdf | 1 |
+| 2019 | 8832 | 3023 | 1.006 | 12.1 | 13132 | Profielen-aardgas-2021-versie-1.00-Platform-Verbruiksprofielen-NEDU-20200701-002.1.2.zip::Jaarverslag profielen aardgas 2019.pdf | 1 |
+| 2020 | 8185 | 2748 | 0.981 | 13.2 | 12627 | Profielen-aardgas-2023-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2021.pdf | 1 |
+| 2021 | 9288 | 2960 | 0.98 | 12.1 | 12441 | Profielen-aardgas-2023-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2021.pdf | 1 |
+| 2022 | 6982 | 2251 | 0.872 | 19.4 | 10747 | Profielen-aardgas-2024-v1.00-vastgesteld.zip::Jaarverslag profielen aardgas 2022.pdf | 1 |
+| 2023 | 6252 | 2029 | 0.891 | 16.9 | 9165 | Profielen-aardgas-2025-v1.00.zip::Jaarverslag profielen aardgas 2023.pdf | 1 |

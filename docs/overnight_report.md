@@ -22,7 +22,8 @@ the already installed system Python 3.12 `pypdf` was used for read-only inspecti
 | 0.4 | done | 4045ae3 | Two zip files renamed with git; 45 tests passed, heat baseline PASS, Ruff clean. |
 | 0.5 | done | 4f3c0ff | Ignore entries added; 45 tests passed, heat baseline PASS, Ruff clean. |
 | 0.6 | done | b7eb69f | README rewritten; original input table retained; 45 tests passed, heat baseline PASS, Ruff clean. |
-| 0.7 | done | this item commit | Docs indexed; 45 tests passed, heat baseline PASS, Ruff clean. |
+| 0.7 | done | 57ea0f8 | Docs indexed; 45 tests passed, heat baseline PASS, Ruff clean. |
+| 1.2 | done | this item commit | Result 3; all fields found; 46 tests passed; Ruff clean. pypdf 7.1.1 is dev-only. |
 
 ## Engineering criteria
 
@@ -38,7 +39,14 @@ Pending forward-only computations.
 
 ## Volumes table check
 
-Pending extraction from local reports.
+All 18 G1A/G2 volume values agree exactly with section 8.1. All fields were
+found; no cells were copied from the reference or left empty. MCF/mismatch
+values and the 2021-2023 weather-corrected totals also agree with section 8.1.
+Physical page 1 supplies every row: Jaarverslag 2017 for 2015-2017,
+2018 for 2018, 2019 for 2019, 2021 for 2020-2021, 2022 for 2022, and
+2023 for 2023. Archive/member names are retained in the CSV. Repeated
+historical rows in later reports agree. Derived TWh, DIS and shares will
+be checked separately in item 1.3; rounded reference values are not substituted.
 
 ## Main window decision
 
