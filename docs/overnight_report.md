@@ -3,6 +3,14 @@
 Run started 21 November 2026. Branch: `phase1-overnight`, created from `main`.
 Frozen models, metrics and result gates are defined in [spec.md](spec.md).
 
+## Authorized amendment
+
+21 November 2026: the user permits installing `pypdf` in `.venv` as a dev-only
+PDF extraction tool for item 1.2. It must not be added to `requirements.lock`
+or runtime dependencies. Extraction, source-page citations, difference reporting
+and empty cells for unavailable values remain required. Before this amendment,
+the already installed system Python 3.12 `pypdf` was used for read-only inspection.
+
 ## Status per work item
 
 | Item | Status | Commit | Evidence |
@@ -10,7 +18,8 @@ Frozen models, metrics and result gates are defined in [spec.md](spec.md).
 | Baseline | done | main | 45 tests passed on Python 3.12.10; heat ran; summary saved to `results/baseline/summary.csv`. |
 | 0.1 | done | 9a31479 | Python 3.13.1; all pins unchanged; 45 tests passed; heat baseline identical within absolute 1e-9. |
 | 0.2 | done | 2044648 | Standard src layout, git moves; 45 tests passed; heat baseline PASS. |
-| 0.3 | done | this item commit | Ruff 0.17.6 check/format clean; 45 tests passed; heat baseline PASS. |
+| 0.3 | done | 4fdcf77 | Ruff 0.17.6 check/format clean; 45 tests passed; heat baseline PASS. |
+| 0.4 | done | this item commit | Two zip files renamed with git; 45 tests passed, heat baseline PASS, Ruff clean. |
 
 ## Engineering criteria
 
