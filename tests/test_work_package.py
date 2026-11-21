@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from demand_forecasting.align import daily_grid
+from demand_forecasting.behaviour import response_design, yearly_response
 from demand_forecasting.extract_volumes import parse_annual_page
 from demand_forecasting.features import build_features
 from demand_forecasting.forward import forward_wins, forward_years
@@ -227,3 +228,15 @@ def test_forward_splits_exclude_present_and_future_years_and_count_strict_wins()
     )
     wins = forward_wins(scores).iloc[0]
     assert wins["years_better_than_R3"] == 1 and wins["years"] == 2
+
+
+def test_yearly_response_recovers_coefficients_and_averages_weather_year_totals():
+    frame = daily_fixture()
+    coefficients = np.array([20.0, 3.0, 2.0, -4.0])
+    frame["value"] = response_design(frame) @ coefficients
+    response, totals = yearly_response(frame)
+    np.testing.assert_allclose(response["response_gwh_day_degree"], 5)
+    np.testing.assert_allclose(response["weekend_coefficient_gwh_day"], -4)
+    expected = frame.groupby("year")["value"].sum().mean()
+    np.testing.assert_allclose(response["weather_normalized_annual_gwh"], expected)
+    np.testing.assert_allclose(totals.groupby("coefficient_year")["predicted_annual_gwh"].mean(), expected)
