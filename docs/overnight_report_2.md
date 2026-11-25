@@ -10,7 +10,7 @@ No existing method, default, parameter, Result section or table is changed.
 |---|---|---|---|
 | 5.1 | done | e9b4464 | Result 14; all 12 variants; 29 M5/LIN2 identity assertions; nine tables byte-identical on repeat. |
 | 5.2 | done | c419615 | Result 15; both windows and both R4/R5 training variants; four repeated tables identical. |
-| 5.3 | done | this item commit | Result 16; all four defined weekend effects; 69 tests passed; old tables and sections preserved. |
+| 5.3 | done | f1780b2 | Result 16; all four defined weekend effects; 69 tests passed; old tables and sections preserved. |
 | 5.4 | superseded | no implementation | Superseded by forward-only training-length comparison; no tie-break implemented. |
 
 ## Engineering criteria
