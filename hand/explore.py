@@ -82,4 +82,11 @@ share = (ref["profile_twh"] / nl_dis).dropna()
 
 # %%
 
-(m["GASDAY"]>=2015-01-07) & (m["GASDAY"]<=2025-12-31)
+(m["GASDAY"] >= "2015-01-07") & (m["GASDAY"] <= "2025-12-31")
+
+# %%
+from hand.data import load_nl
+
+data_nl = load_nl()
+
+# %%
