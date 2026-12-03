@@ -41,7 +41,7 @@ ax.plot(m["GASDAY"], m["value"])
 # ax.scatter(x, y, s=4, alpha=0.4)
 ax.set_xlabel("Date")
 ax.set_ylabel("GWh/day")
-# ax.axvspan(起始日期, 结束日期, alpha=0.2)
+# ax.axvspan(start_date, end_date, alpha=0.2)
 # %%
 
 old = m[m["year"] <= 2021]

@@ -8,7 +8,9 @@
 - [overnight_report_2.md](overnight_report_2.md): second package's tables, status and preservation checks.
 - [technical_reference.md](technical_reference.md): technical background and historical environment.
 - [overnight_report.md](overnight_report.md): work-item status, engineering checks, gates and open points.
-- [presentation/standard_profiles_vs_learning.html](presentation/standard_profiles_vs_learning.html): main presentation.
+- [technical_note.md](technical_note.md): technical note on the follow-up work: scope, evaluation, models, results and verification status.
+- [presentation/measured_data_vs_standard_profiles.html](presentation/measured_data_vs_standard_profiles.html): presentation of the follow-up work.
+- [presentation/standard_profiles_vs_learning.html](presentation/standard_profiles_vs_learning.html): hackathon presentation.
 - [presentation/standard_profiles_vs_learning_appendix.html](presentation/standard_profiles_vs_learning_appendix.html): presentation technical appendix.
 - [presentation/lowest30_pct_of_mean.csv](presentation/lowest30_pct_of_mean.csv): presentation low-demand-day table.
 - [presentation/monthly_error_pct.csv](presentation/monthly_error_pct.csv): presentation monthly-error table.

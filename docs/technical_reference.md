@@ -512,7 +512,7 @@ its peak-week error was +52%, which mostly reflects that gap. So it is left out.
 1. **Scope mismatch.** Standard profiles G1A + G2A vs measured `DIS`, which also contains GXX and other
    regional-grid users. Part of the standard profiles' error is scope, not profile quality (§8.4). B and C learn the
    full `DIS` shape, so part of their advantage is scope as well.
-   The split between scope and profile quality is unknown; settling it is the first item of §12.2.
+   The split between scope and profile quality was unknown at the time; it is addressed in [technical_note.md](technical_note.md).
 2. **GXX volume not available.** We searched the publisher's annual reports and protocols (local PDFs),
    the publisher's website (domain parked, no web archive) and MFFBAS public pages (documents behind the
    mijnMFFBAS login). No GXX volume was found. Possible sources: mijnMFFBAS, grid operators/EDSN,
@@ -577,15 +577,15 @@ full screen; `?static` turns animations off, e.g. for printing to PDF):
   budget. Slides: title; why it matters; the process (four questions that changed the plan);
   human steers, AI speeds up; the first signal (interactive year explorer of the coldest week per
   held-out year, `?year=2021` preselects a year; headline "+12% on average, every year; part of
-  this may be scope"); four open questions; what would help (unordered wishes, §12 for the
-  internal plan); what is already in place (validated copy of the official profiles, 11 years,
+  this may be scope"); four open questions; what would help (unordered
+  wishes); what is already in place (validated copy of the official profiles, 11 years,
   full rerun under a minute, ~56 s measured, 45 checks); closing summary with a teaser: other carriers (electricity) and physics + data with the WPG team "would be a project of its own". Both decks say
   "official / Dutch standard profiles".
 - `standard_profiles_vs_learning_appendix.html`: 17 technical slides: A1 data and scope, A2 official profile formula,
   A3 TAC validation (§3.3), A4 evaluation design, A5 ML step by step (§6.5), A6 B and C settings,
   A7 indicator definitions (§7), A8 all numbers, A9 per year, A10 2018 cold spell, A11 seasonal
   shape, A12 level drift (§6.6), A13 ML takeaways (§6.7), A14 WPG (§11), A15 wishes (what would help, unordered),
-  A16 limitations. The internal plan with hours is only in §12.
+  A16 limitations.
 - Built from `results/heat/` and the TAC check figures with a standalone script (inline SVG
   charts, TNO template colours, background and logo). The script is not part of the pipeline.
 - Chart definitions: explorer = held-out
@@ -612,74 +612,6 @@ Day 1 setup (1 weather station, De Bilt); details and numbers in [results.md](re
 - **Fitted variants** (A\*b: WPG + base 6%; B+W: regression + WPG input 1.5% vs B 2.5%) were fitted
   on `DIS`, so they test "WPG + measured history", not WPG. Kept as backup, not as results.
 - **Synergy to explore:** physics (WPG) for households and behaviour, data for the rest and the
-  measured total. First confirm with the WPG owner that WPG for year Y uses no measured gas.
-  Planned for 2027 as a separate, cuttable work package: apply WPG's temperature-sensitivity
-  ratio to the learned baseline to describe heat scenario change (§12.4).
-
----
-
-## 12. Next steps
-
-### 12.1 What the two days established
-
-- **Headline.** The official standard profile (G1A + G2A) overestimates the measured peak week by
-  +12% on average (worst +17.5%) and the cold spells by +16%, in every year 2015–2025. The learning
-  methods bring the peak-week error to about 3% (§8.1).
-- **Weakness to resolve before the headline is used as evidence: scope.** `DIS` also holds GXX and
-  hourly-metered users; the profile covers only G1A/G2. §8.4 shows the mechanism: a summer
-  shortfall of 35–39% is pushed into winter by the annual rescaling, which gives about +10%. How
-  much of the +12% is profile quality and how much is scope is unknown.
-- **Two method findings that carry into next year:**
-  1. Trees do not extrapolate: C underestimates both cold spells by 7–9%, B stays within 1–3%
-     (§8.3, §6.7).
-  2. The level error before rescaling is up to ±20% (break in 2022) and is hidden by the
-     rescaling (§6.6).
-
-### 12.2 Next 40 h — TES demonstrator, December 2026
-
-Priority order. No electricity, no hourly data, no interviews.
-
-| # | Work | What it decides |
-|---|---|---|
-| 1a | **Seasonal rescaling:** add an option to scale to the heating-season total (Oct–Mar) instead of the annual total, and rerun | If the standard profile's winter error largely disappears: the headline becomes "winter overestimate caused by a missing summer base". If it remains: the headline stands as the profile's temperature response. |
-| 1b | **A-priori non-residential share:** fix the share of non-profiled use from a published source (CBS household vs other small-user gas) and compare the standard profile with `DIS` minus that share. No fitting on `DIS`. | Second, independent estimate of the scope effect |
-| 2a | **Same features for B and C** | Makes the B–C gap a model-type difference only (§6.7, point 4) |
-| 2b | **Extrapolation:** a hybrid (linear model + boosting on its residuals) and/or monotone constraints on the heating features; cold-spell errors for B, C and the hybrid | Which model class to trust outside the training range |
-| 2c | **Quantile bands** P10/P50/P90 with a coverage check on held-out years | Whether the uncertainty is honest |
-| 3 | **Report on the template** (Description / Result / Learned / Follow-up), with the scope caveat next to the headline number | Demonstrator deliverable |
-
-Dropped from the 40 h: interviews with model owners, FAIR packaging, licence and release work,
-electricity.
-
-### 12.3 Additional 40 h this year (if available) — data and liaison, not modelling
-
-Only needed to make the headline defensible for the 2027 proposal; the demonstrator does not
-depend on it.
-
-1. Collect the demand profile **files** actually used in TES models (files, not interviews), so the
-   comparison can also be run against the department's own profiles.
-2. Obtain GXX volumes (mijnMFFBAS, grid operators) and CBS household vs small-business gas shares,
-   to close the scope question properly (§9, point 2).
-3. Check whether hourly ENTSOG distribution-exit data exist and are usable. This decides whether
-   2027 can address peak hours.
-
-### 12.4 2027 plan
-
-Same storyline as the pitch (from a signal to an answer), with updated content. Sized to the
-existing proposal budget; the outsider deck shows no hour figures.
-
-| Work package | Content | Notes |
-|---|---|---|
-| **Electricity (main line)** | Official standard electricity profiles (E1A etc.) vs learning, same leave-one-year-out protocol, with base-load separation | Extends a demonstrated method to a second carrier instead of introducing a new one |
-| **All climate years** | A method question, not a batch run: which model class is trustworthy outside the training range (linear / hybrid / constrained boosting), tested on historic extremes and KNMI scenario years | Builds on 12.2, item 2b |
-| **Level term** | Trend or post-2022 break; the generator must give level *and* shape | Mandatory for any forward use (§6.6) |
-| **Heat scenario change** | Temperature-sensitivity ratio from WPG applied to the learned baseline | Separate, cuttable work package, with the WPG owner (§11) |
-
-The decks show none of this plan; they list wishes only (appendix A15).
-
-### 12.5 Removed from the plan
-
-The earlier "FAIR code base ~140 h, interviews ~60 h, ~580 h in three steps" plan and the
-"~80 h small start" ask are removed from the deck and from this reference.
+  measured total. This would first require confirmation from the WPG owner that WPG for year Y uses no measured gas.
 
 Presenters (title slide only; the closing slide has no contact line): Ni Wang and Thije Teunis.
