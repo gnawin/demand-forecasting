@@ -5,12 +5,12 @@ import pandas as pd
 import pytest
 import yaml
 
-from src.demo_data import generate
-from src.methods.m_a_reference_year import ReferenceYear
-from src.methods.m_b_regression import Regression
-from src.methods.m_c_gbm import GradientBoosting
-from src.methods.m_w_external import ExternalProfile
-from src.run_loyo import run
+from demand_forecasting.demo_data import generate
+from demand_forecasting.methods.m_a_reference_year import ReferenceYear
+from demand_forecasting.methods.m_b_regression import Regression
+from demand_forecasting.methods.m_c_gbm import GradientBoosting
+from demand_forecasting.methods.m_w_external import ExternalProfile
+from demand_forecasting.run_loyo import run
 
 
 @pytest.mark.parametrize("carrier", ["electricity", "heat"])
@@ -69,10 +69,13 @@ def test_external_profile_partial_years_common_support(tmp_path):
     config["boosting"]["max_iter"] = 20
     local = pd.date_range("2019-01-01", "2020-01-01", freq="h", tz="Europe/Amsterdam", inclusive="left")
     rng = np.random.default_rng(0)
-    pd.DataFrame({"time": local.tz_localize(None), "Ruimteverwarming_W": rng.uniform(1, 5, len(local)),
-                  "Tapwater_W": 1.0}).to_excel(tmp_path / "wpg 2019.xlsx", index=False)
+    pd.DataFrame(
+        {"time": local.tz_localize(None), "Ruimteverwarming_W": rng.uniform(1, 5, len(local)), "Tapwater_W": 1.0}
+    ).to_excel(tmp_path / "wpg 2019.xlsx", index=False)
     config["carriers"]["heat"]["external_profile"] = {
-        "path": ["wpg 2019.xlsx"], "timestamp_column": "time", "timezone": "Europe/Amsterdam",
+        "path": ["wpg 2019.xlsx"],
+        "timestamp_column": "time",
+        "timezone": "Europe/Amsterdam",
         "value_columns": ["Ruimteverwarming_W", "Tapwater_W"],
     }
     path.write_text(yaml.safe_dump(config))
@@ -100,8 +103,12 @@ def test_fitted_profile_methods_and_scale_robust_base(tmp_path):
     config["crisis_year"] = 2020
     weather = pd.read_csv(tmp_path / "weather.csv", parse_dates=["timestamp_utc"])
     # Weather-driven stand-in profile in Wh (~1e6), as large as real WPG values.
-    profile = pd.DataFrame({"timestamp_utc": weather["timestamp_utc"].dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                            "value": 1e6 * (1 + (15.5 - weather["temp_c"]).clip(lower=0))})
+    profile = pd.DataFrame(
+        {
+            "timestamp_utc": weather["timestamp_utc"].dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "value": 1e6 * (1 + (15.5 - weather["temp_c"]).clip(lower=0)),
+        }
+    )
     profile.to_csv(tmp_path / "wpg.csv", index=False)
     config["carriers"]["heat"]["external_profile"] = {"path": ["wpg.csv"]}
     path.write_text(yaml.safe_dump(config))

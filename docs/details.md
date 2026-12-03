@@ -4,7 +4,42 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 
 ## More run options
 
-- macOS/Linux: `python3.12 -m venv .venv` and `source .venv/bin/activate`.
+- Add-only package 2 reports: `python -m demand_forecasting.work_package_2 --item 5.1 --verify-repeat`.
+  This runs the frozen ladder and drop-one variants without changing the
+  existing LIN1/LIN2 implementations or any earlier Result table.
+  Use `--item 5.2 --verify-repeat` for the two specified R4/R5 training-set variants.
+  Use `--item 5.3 --verify-repeat` for the pooled, unadjusted scope weekend effects.
+
+- Work item 1.2: install the authorized dev-only extractor with
+  `python -m pip install pypdf`, then run
+  `python -m demand_forecasting.extract_volumes`. It reads local archives only;
+  `pypdf` is not a runtime dependency or a lockfile entry.
+- Scope and official-profile checks: `python -m demand_forecasting.scope` and
+  `python -m demand_forecasting.gxx`.
+- Frozen R1-R5 comparisons: `python -m demand_forecasting.reconstructions`.
+  This separate runner leaves the existing `run_loyo` methods and summary
+  unchanged. Training years are the other years within each reported window.
+  Result tables use relative fractions; multiply by 100 for percentages.
+- Frozen learned-model comparison: `python -m demand_forecasting.model_comparison`.
+  The HYB residual learner receives inner-LOYO LIN2 predictions, never
+  in-sample backbone predictions. Closest-year ties are explicitly skipped
+  because the current specification supplies no tie-break.
+- Share sensitivity: `python -m demand_forecasting.share_sensitivity`.
+- Forward-only comparisons: `python -m demand_forecasting.forward`.
+  Their per-year tables record the exact calendar years used for training.
+- Publisher figures: `python -m demand_forecasting.behaviour --item 4.1`.
+- Descriptive weather response: `python -m demand_forecasting.behaviour --item 4.2`.
+- Hourly output after the model comparison:
+  `python -m demand_forecasting.hourly_output`. This writes daily LIN2 totals
+  distributed by official intraday shares, not hourly validation results.
+- Complete numeric work package and byte-for-byte repeat check:
+  `python -m demand_forecasting.run_work_package --verify-repeat`.
+  Run the heat baseline first; the gate report reads its current summary.
+  `pypdf` is needed only to repeat the source extraction.
+  Paired SHA-256 hashes are retained in
+  [the reproducibility table](tables/result-13/reproducibility.csv).
+
+- macOS/Linux: `python3.13 -m venv .venv` and `source .venv/bin/activate`.
 - `--carrier all` runs every carrier defined in `config.yaml`.
 - `--methods A1` runs a single method for a quick smoke test.
 - Paths in the config are relative to the config file.
@@ -17,8 +52,8 @@ Reference for the pipeline. For setup, inputs and outputs see the [README](../RE
 ## Runnable demo without measured data
 
 ```powershell
-python -m src.demo_data --output data\raw\demo
-python -m src.run_loyo --config data\raw\demo\config.yaml --carrier all
+python -m demand_forecasting.demo_data --output data\raw\demo
+python -m demand_forecasting.run_loyo --config data\raw\demo\config.yaml --carrier all
 ```
 
 This generates ten years (2015-2024), hourly synthetic electricity, daily

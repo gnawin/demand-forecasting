@@ -5,24 +5,48 @@ import pandas as pd
 import pytest
 import yaml
 
-from src.demo_data import generate
-from src.ingest import read_knmi, read_weather
-from src.nedu import nedu_daily, parse_profile_file, read_nedu, station_tac
-from src.run_loyo import run
+from demand_forecasting.demo_data import generate
+from demand_forecasting.ingest import read_knmi, read_weather
+from demand_forecasting.nedu import nedu_daily, parse_profile_file, read_nedu, station_tac
+from demand_forecasting.run_loyo import run
 
 
 def profile_text(start: str, hours: int, separator: str = ",", iso: bool = False, gxx: bool = False) -> str:
     """NEDU-style file: three header rows, blank, clock rows, then 'end CET, van, tot, values' rows."""
     s = separator
-    codes = ["GXX_TST", "GXX_RER", "GXX_TOP"] if gxx else [
-        "G1A_TST", "G1A_RER", "G1A_TOP", "G2A_TST", "G2A_RER", "G2A_TOP", "LEEG", "LEEG", "LEEG",
-        "G2C_TST", "G2C_RER", "G2C_TOP"]
-    lines = [f"HASH{s}{s}Versienr{s}" + s.join(codes), f"{s}{s}Code{s}" + s.join(codes),
-             f"{s}{s}Toepassingsjaar{s}" + s.join(["2019"] * len(codes)), "", f"CET{s}CEST", f"{s}van{s}tot"]
+    codes = (
+        ["GXX_TST", "GXX_RER", "GXX_TOP"]
+        if gxx
+        else [
+            "G1A_TST",
+            "G1A_RER",
+            "G1A_TOP",
+            "G2A_TST",
+            "G2A_RER",
+            "G2A_TOP",
+            "LEEG",
+            "LEEG",
+            "LEEG",
+            "G2C_TST",
+            "G2C_RER",
+            "G2C_TOP",
+        ]
+    )
+    lines = [
+        f"HASH{s}{s}Versienr{s}" + s.join(codes),
+        f"{s}{s}Code{s}" + s.join(codes),
+        f"{s}{s}Toepassingsjaar{s}" + s.join(["2019"] * len(codes)),
+        "",
+        f"CET{s}CEST",
+        f"{s}van{s}tot",
+    ]
     fmt = "%Y-%m-%d %H:%M" if iso else "%d-%m-%Y %H:%M"
     for end in pd.date_range(start, periods=hours, freq="h"):
-        values = ["15", "0.0001", "0.00002"] if gxx else ["15", "0.0001", "0.00002", "16", "0.0002", "0.00003",
-                                                            "", "", "", "16", "0.0002", "0.00003"]
+        values = (
+            ["15", "0.0001", "0.00002"]
+            if gxx
+            else ["15", "0.0001", "0.00002", "16", "0.0002", "0.00003", "", "", "", "16", "0.0002", "0.00003"]
+        )
         lines.append(f"{end:{fmt}}{s}{end:{fmt}}{s}{end:{fmt}}{s}" + s.join(values))
     return "\n".join(lines) + "\n"
 
@@ -32,8 +56,17 @@ def test_parse_profile_formats_cet_hour_end(separator, iso):
     frame = parse_profile_file(profile_text("2019-01-01 07:00", 3, separator, iso))
     # 07:00 CET hour end = 06:00 CET start = 05:00 UTC.
     assert frame.index[0] == pd.Timestamp("2019-01-01 05:00Z")
-    assert list(frame.columns) == ["G1A_TST", "G1A_RER", "G1A_TOP", "G2A_TST", "G2A_RER", "G2A_TOP",
-                                   "G2C_TST", "G2C_RER", "G2C_TOP"]
+    assert list(frame.columns) == [
+        "G1A_TST",
+        "G1A_RER",
+        "G1A_TOP",
+        "G2A_TST",
+        "G2A_RER",
+        "G2A_TOP",
+        "G2C_TST",
+        "G2C_RER",
+        "G2C_TOP",
+    ]
     assert frame["G2A_RER"].iloc[0] == pytest.approx(0.0002)
 
 
@@ -49,8 +82,10 @@ def test_station_tac_formula():
 
 
 def test_knmi_zip_reads_inner_txt(tmp_path):
-    text = ("# STN,YYYYMMDD,   HH,   FH,   FF,    T,    Q\n"
-            "  290,20190101,    1,   40,   50,   55,   0\n  290,20190101,    2,   30,   30,   45,   0\n")
+    text = (
+        "# STN,YYYYMMDD,   HH,   FH,   FF,    T,    Q\n"
+        "  290,20190101,    1,   40,   50,   55,   0\n  290,20190101,    2,   30,   30,   45,   0\n"
+    )
     with zipfile.ZipFile(tmp_path / "uurgeg_290_2011-2020.zip", "w") as archive:
         archive.writestr("uurgeg_290_2011-2020.txt", text)
     frame = read_knmi(tmp_path / "uurgeg_290_2011-2020.zip")
@@ -63,8 +98,15 @@ def test_weighted_stations_renormalise(tmp_path):
     rows = []
     for station, temp in ((260, 10.0), (280, 0.0)):
         for t in index:
-            rows.append({"timestamp_utc": t.strftime("%Y-%m-%dT%H:%MZ"), "station": station,
-                         "temp_c": temp, "wind_ms": 1.0, "ghi_wm2": 0.0})
+            rows.append(
+                {
+                    "timestamp_utc": t.strftime("%Y-%m-%dT%H:%MZ"),
+                    "station": station,
+                    "temp_c": temp,
+                    "wind_ms": 1.0,
+                    "ghi_wm2": 0.0,
+                }
+            )
     frame = pd.DataFrame(rows)
     frame.loc[(frame["station"] == 280) & (frame.index % 48 == 5), "temp_c"] = np.nan
     frame.to_csv(tmp_path / "w.csv", index=False)
@@ -94,6 +136,7 @@ def test_nedu_reference_in_pipeline(tmp_path):
     params = read_nedu("Profielen-*.zip", tmp_path)
     assert params["GXX_TST"].first_valid_index() == pd.Timestamp("2020-01-01 05:00Z")
     weather = read_weather(config["weather"], tmp_path)
-    daily = nedu_daily({"path": "Profielen-*.zip", "weights": {"G1A": 1, "GXX": 1}}, tmp_path, weather,
-                       "Europe/Amsterdam", 6)
+    daily = nedu_daily(
+        {"path": "Profielen-*.zip", "weights": {"G1A": 1, "GXX": 1}}, tmp_path, weather, "Europe/Amsterdam", 6
+    )
     assert set(daily.index.tz_convert("Europe/Amsterdam").year) == {2020}

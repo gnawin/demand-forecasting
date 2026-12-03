@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.metrics import evaluate, peak_window
-from src.report import aggregate
+from demand_forecasting.metrics import evaluate, peak_window
+from demand_forecasting.report import aggregate
 
 
 @pytest.mark.parametrize(("mode", "count", "size"), [("hourly", 24 * 30, 168), ("daily", 30, 7)])

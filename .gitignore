@@ -1,8 +1,12 @@
 .venv/
 __pycache__/
 .pytest_cache/
+.ruff_cache/
+.DS_Store
+.vscode/
 *.egg-info/
 data/processed/*
 results/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+notes_private/

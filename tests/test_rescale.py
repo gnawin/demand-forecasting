@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.rescale import to_annual_total
+from demand_forecasting.rescale import to_annual_total
 
 
 def test_annual_sum_and_nan_support():
@@ -13,10 +13,17 @@ def test_annual_sum_and_nan_support():
     assert result.iloc[2] == 2 * result.iloc[0]
 
 
-@pytest.mark.parametrize("pred,total", [
-    ([0, 0], 10), ([np.nan], 10), ([1, -1], 10),
-    ([1, np.inf], 10), ([1, 2], 0), ([1, 2], np.nan),
-])
+@pytest.mark.parametrize(
+    "pred,total",
+    [
+        ([0, 0], 10),
+        ([np.nan], 10),
+        ([1, -1], 10),
+        ([1, np.inf], 10),
+        ([1, 2], 0),
+        ([1, 2], np.nan),
+    ],
+)
 def test_invalid_rescaling_fails(pred, total):
     with pytest.raises(ValueError):
         to_annual_total(pd.Series(pred), total)
